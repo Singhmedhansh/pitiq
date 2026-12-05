@@ -19,7 +19,7 @@ interface EngineInfo {
   crossOriginIsolated: boolean;
 }
 
-export interface LapPoint { lap: number; us: number; compound: number; pit: boolean }
+export interface LapPoint { lap: number; us: number; compound: number; pit: boolean; gapUs: number; lapsDown: number; tyreAge: number }
 
 interface RaceContextValue {
   status: 'loading' | 'ready' | 'error';
@@ -73,7 +73,7 @@ export function RaceProvider({ children }: { children: React.ReactNode }) {
       const laps = lapHistory.current.get(car.id) ?? [];
       const last = laps[laps.length - 1];
       if (car.lapsCompleted > 0 && (!last || last.lap < car.lapsCompleted) && car.lastLapUs > 0) {
-        laps.push({ lap: car.lapsCompleted, us: car.lastLapUs, compound: car.compound, pit: car.inPitLane });
+        laps.push({ lap: car.lapsCompleted, us: car.lastLapUs, compound: car.compound, pit: car.inPitLane, gapUs: car.gapUs, lapsDown: car.lapsDown, tyreAge: car.tyreAge });
         lapHistory.current.set(car.id, laps);
       }
     }
