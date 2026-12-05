@@ -71,7 +71,7 @@ test 4
 4: -----------------------
 4: 7 Tests 0 Failures 0 Ignored 
 4: OK
- 4/10 Test  #4: test_heaps_sort ..................   Passed    0.80 sec
+ 4/10 Test  #4: test_heaps_sort ..................   Passed    0.77 sec
 test 5
       Start  5: test_lists
 
@@ -117,7 +117,7 @@ test 6
 6: -----------------------
 6: 12 Tests 0 Failures 0 Ignored 
 6: OK
- 6/10 Test  #6: test_race ........................   Passed    1.04 sec
+ 6/10 Test  #6: test_race ........................   Passed    1.03 sec
 test 7
       Start  7: test_stacks_queues
 
@@ -140,21 +140,22 @@ test 8
 8: Test command: /home/claude/pitiq/build-test-gcc-sanON/test_strategy
 8: Working Directory: /home/claude/pitiq/build-test-gcc-sanON
 8: Test timeout computed to be: 10000000
-8: /home/claude/pitiq/engine/tests/test_strategy.c:294:test_prefix_sum_evaluation_equals_lap_by_lap_sum:PASS
-8: /home/claude/pitiq/engine/tests/test_strategy.c:295:test_str1_every_result_obeys_rules_and_matches_evaluation:PASS
-8: /home/claude/pitiq/engine/tests/test_strategy.c:296:test_str2_small_races_match_independent_brute_force:PASS
-8: /home/claude/pitiq/engine/tests/test_strategy.c:297:test_str3_bound_keeps_top_k_and_generates_fewer_nodes:PASS
-8: /home/claude/pitiq/engine/tests/test_strategy.c:298:test_str4_budget_limit_is_respected_and_labelled:PASS
-8: /home/claude/pitiq/engine/tests/test_strategy.c:299:test_str5_node_accounting_adds_up:PASS
-8: /home/claude/pitiq/engine/tests/test_strategy.c:300:test_str6_batched_search_equals_single_run:PASS
-8: /home/claude/pitiq/engine/tests/test_strategy.c:301:test_safety_car_discount_makes_an_immediate_stop_attractive:PASS
-8: /home/claude/pitiq/engine/tests/test_strategy.c:302:test_display_tree_and_json:PASS
-8: /home/claude/pitiq/engine/tests/test_strategy.c:303:test_invalid_inputs_are_refused:PASS
+8: /home/claude/pitiq/engine/tests/test_strategy.c:329:test_prefix_sum_evaluation_equals_lap_by_lap_sum:PASS
+8: /home/claude/pitiq/engine/tests/test_strategy.c:330:test_str1_every_result_obeys_rules_and_matches_evaluation:PASS
+8: /home/claude/pitiq/engine/tests/test_strategy.c:331:test_str2_small_races_match_independent_brute_force:PASS
+8: /home/claude/pitiq/engine/tests/test_strategy.c:332:test_str3_bound_keeps_top_k_and_generates_fewer_nodes:PASS
+8: /home/claude/pitiq/engine/tests/test_strategy.c:333:test_str4_budget_limit_is_respected_and_labelled:PASS
+8: /home/claude/pitiq/engine/tests/test_strategy.c:334:test_str5_node_accounting_adds_up:PASS
+8: /home/claude/pitiq/engine/tests/test_strategy.c:335:test_str6_batched_search_equals_single_run:PASS
+8: /home/claude/pitiq/engine/tests/test_strategy.c:336:test_safety_car_discount_makes_an_immediate_stop_attractive:PASS
+8: /home/claude/pitiq/engine/tests/test_strategy.c:337:test_display_tree_and_json:PASS
+8: /home/claude/pitiq/engine/tests/test_strategy.c:338:test_invalid_inputs_are_refused:PASS
+8: /home/claude/pitiq/engine/tests/test_strategy.c:339:test_fixed_baseline_is_legal_on_every_circuit:PASS
 8: 
 8: -----------------------
-8: 10 Tests 0 Failures 0 Ignored 
+8: 11 Tests 0 Failures 0 Ignored 
 8: OK
- 8/10 Test  #8: test_strategy ....................   Passed    1.15 sec
+ 8/10 Test  #8: test_strategy ....................   Passed    1.09 sec
 test 9
       Start  9: test_trees
 
@@ -174,7 +175,7 @@ test 9
 9: -----------------------
 9: 9 Tests 0 Failures 0 Ignored 
 9: OK
- 9/10 Test  #9: test_trees .......................   Passed    0.10 sec
+ 9/10 Test  #9: test_trees .......................   Passed    0.09 sec
 test 10
       Start 10: cli_tests
 
@@ -185,8 +186,8 @@ test 10
 10: CLI-2 invalid commands: PASS
 10: CLI-2 invalid options exit codes: PASS
 10: CLI-3 plain gcc build: PASS
-10/10 Test #10: cli_tests ........................   Passed    3.56 sec
+10/10 Test #10: cli_tests ........................   Passed    3.29 sec
 
 100% tests passed, 0 tests failed out of 10
 
-Total Test time (real) =   6.73 sec
+Total Test time (real) =   6.34 sec

@@ -1,0 +1,746 @@
+{
+  "tool": "PitIQ benchmark harness (C17 compiled to WebAssembly)",
+  "startedAt": "2026-12-05T05:43:24.188Z",
+  "mode": "quick",
+  "settings": {
+    "samples": 7,
+    "warmups": 2,
+    "minSampleMs": 2
+  },
+  "environment": {
+    "timerResolutionNs": 5000,
+    "crossOriginIsolated": true,
+    "hardwareConcurrency": 2,
+    "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36"
+  },
+  "cases": [
+    {
+      "key": "lookup",
+      "title": "Driver lookup: linked list vs hash table",
+      "complexityA": "O(n) per lookup",
+      "complexityB": "O(1) expected per lookup",
+      "sizeLabel": "drivers in the table",
+      "sizes": [
+        100,
+        1000
+      ]
+    },
+    {
+      "key": "events",
+      "title": "Next race event: linear scan vs binary heap",
+      "complexityA": "O(n) per event",
+      "complexityB": "O(log n) per event",
+      "sizeLabel": "pending events",
+      "sizes": [
+        100,
+        1000
+      ]
+    },
+    {
+      "key": "trees",
+      "title": "Lap-time index: BST vs AVL tree",
+      "complexityA": "O(h) per search, h = n here",
+      "complexityB": "O(log n) per search",
+      "sizeLabel": "lap records",
+      "sizes": [
+        500,
+        2000
+      ]
+    },
+    {
+      "key": "sort",
+      "title": "Classification sort: bubble sort vs heap sort",
+      "complexityA": "O(n^2)",
+      "complexityB": "O(n log n)",
+      "sizeLabel": "items",
+      "sizes": [
+        100,
+        1000
+      ]
+    },
+    {
+      "key": "strategy",
+      "title": "Pit strategy: fixed rule vs tree search",
+      "complexityA": "O(1): evaluates one plan",
+      "complexityB": "O(b^d) worst case, bounded by the node budget",
+      "sizeLabel": "circuit",
+      "sizes": [
+        0,
+        2
+      ]
+    },
+    {
+      "key": "queues",
+      "title": "Rolling buffer: linear queue vs circular queue",
+      "complexityA": "O(1) amortised plus O(n) compactions",
+      "complexityB": "O(1) per operation",
+      "sizeLabel": "queue capacity",
+      "sizes": [
+        256,
+        1024
+      ]
+    }
+  ],
+  "results": {
+    "lookup": [
+      {
+        "case": "lookup",
+        "size": 100,
+        "samples": 7,
+        "warmups": 2,
+        "operations": 2000,
+        "a": {
+          "label": "Doubly linked list: linear search",
+          "medianNs": 365000,
+          "q1Ns": 327500,
+          "q3Ns": 402500,
+          "repetitionsPerSample": 2,
+          "allocationsPerRun": 0,
+          "result": 98266,
+          "ops": {
+            "comparisons": 100266,
+            "pointerWrites": 0,
+            "elementMoves": 0,
+            "nodeVisits": 100266,
+            "probes": 0,
+            "rotations": 0,
+            "allocations": 0
+          }
+        },
+        "b": {
+          "label": "Hash table (separate chaining)",
+          "medianNs": 78125,
+          "q1Ns": 72500,
+          "q3Ns": 78125,
+          "repetitionsPerSample": 8,
+          "allocationsPerRun": 0,
+          "result": 98266,
+          "ops": {
+            "comparisons": 2328,
+            "pointerWrites": 0,
+            "elementMoves": 0,
+            "nodeVisits": 0,
+            "probes": 2328,
+            "rotations": 0,
+            "allocations": 0
+          }
+        },
+        "sameAnswers": true,
+        "loadFactorPermille": 390,
+        "longestChain": 2,
+        "ok": true,
+        "leakedAllocations": 0
+      },
+      {
+        "case": "lookup",
+        "size": 1000,
+        "samples": 7,
+        "warmups": 2,
+        "operations": 2000,
+        "a": {
+          "label": "Doubly linked list: linear search",
+          "medianNs": 7165000,
+          "q1Ns": 4920000,
+          "q3Ns": 13325000,
+          "repetitionsPerSample": 1,
+          "allocationsPerRun": 0,
+          "result": 1005366,
+          "ops": {
+            "comparisons": 1007366,
+            "pointerWrites": 0,
+            "elementMoves": 0,
+            "nodeVisits": 1007366,
+            "probes": 0,
+            "rotations": 0,
+            "allocations": 0
+          }
+        },
+        "b": {
+          "label": "Hash table (separate chaining)",
+          "medianNs": 58593,
+          "q1Ns": 55000,
+          "q3Ns": 70000,
+          "repetitionsPerSample": 32,
+          "allocationsPerRun": 0,
+          "result": 1005366,
+          "ops": {
+            "comparisons": 2704,
+            "pointerWrites": 0,
+            "elementMoves": 0,
+            "nodeVisits": 0,
+            "probes": 2704,
+            "rotations": 0,
+            "allocations": 0
+          }
+        },
+        "sameAnswers": true,
+        "loadFactorPermille": 488,
+        "longestChain": 4,
+        "ok": true,
+        "leakedAllocations": 0
+      }
+    ],
+    "events": [
+      {
+        "case": "events",
+        "size": 100,
+        "samples": 7,
+        "warmups": 2,
+        "operations": 5000,
+        "a": {
+          "label": "Unsorted array: linear scan for the earliest",
+          "medianNs": 2665000,
+          "q1Ns": 2525000,
+          "q3Ns": 2840000,
+          "repetitionsPerSample": 1,
+          "allocationsPerRun": 0,
+          "result": 3448585894514,
+          "ops": {
+            "comparisons": 495000,
+            "pointerWrites": 0,
+            "elementMoves": 5100,
+            "nodeVisits": 0,
+            "probes": 0,
+            "rotations": 0,
+            "allocations": 0
+          }
+        },
+        "b": {
+          "label": "Binary min-heap",
+          "medianNs": 423750,
+          "q1Ns": 421250,
+          "q3Ns": 488750,
+          "repetitionsPerSample": 4,
+          "allocationsPerRun": 0,
+          "result": 3448585894514,
+          "ops": {
+            "comparisons": 57533,
+            "pointerWrites": 0,
+            "elementMoves": 91542,
+            "nodeVisits": 0,
+            "probes": 0,
+            "rotations": 0,
+            "allocations": 0
+          }
+        },
+        "sameAnswers": true,
+        "ok": true,
+        "leakedAllocations": 0
+      },
+      {
+        "case": "events",
+        "size": 1000,
+        "samples": 7,
+        "warmups": 2,
+        "operations": 5000,
+        "a": {
+          "label": "Unsorted array: linear scan for the earliest",
+          "medianNs": 25325000,
+          "q1Ns": 24995000,
+          "q3Ns": 26435000,
+          "repetitionsPerSample": 1,
+          "allocationsPerRun": 0,
+          "result": 349274083956,
+          "ops": {
+            "comparisons": 4995000,
+            "pointerWrites": 0,
+            "elementMoves": 6000,
+            "nodeVisits": 0,
+            "probes": 0,
+            "rotations": 0,
+            "allocations": 0
+          }
+        },
+        "b": {
+          "label": "Binary min-heap",
+          "medianNs": 590000,
+          "q1Ns": 585000,
+          "q3Ns": 605000,
+          "repetitionsPerSample": 4,
+          "allocationsPerRun": 0,
+          "result": 349274083956,
+          "ops": {
+            "comparisons": 91639,
+            "pointerWrites": 0,
+            "elementMoves": 142845,
+            "nodeVisits": 0,
+            "probes": 0,
+            "rotations": 0,
+            "allocations": 0
+          }
+        },
+        "sameAnswers": true,
+        "ok": true,
+        "leakedAllocations": 0
+      }
+    ],
+    "trees": [
+      {
+        "case": "trees",
+        "size": 500,
+        "samples": 7,
+        "warmups": 2,
+        "operations": 5000,
+        "a": {
+          "label": "Binary search tree: search",
+          "medianNs": 5470000,
+          "q1Ns": 5310000,
+          "q3Ns": 5655000,
+          "repetitionsPerSample": 1,
+          "allocationsPerRun": 0,
+          "result": 5000,
+          "ops": {
+            "comparisons": 939690,
+            "pointerWrites": 0,
+            "elementMoves": 0,
+            "nodeVisits": 939690,
+            "probes": 0,
+            "rotations": 0,
+            "allocations": 0
+          }
+        },
+        "b": {
+          "label": "AVL tree: search",
+          "medianNs": 235000,
+          "q1Ns": 230625,
+          "q3Ns": 248750,
+          "repetitionsPerSample": 8,
+          "allocationsPerRun": 0,
+          "result": 5000,
+          "ops": {
+            "comparisons": 39976,
+            "pointerWrites": 0,
+            "elementMoves": 0,
+            "nodeVisits": 39976,
+            "probes": 0,
+            "rotations": 0,
+            "allocations": 0
+          }
+        },
+        "insertA": {
+          "label": "Binary search tree: build",
+          "medianNs": 602500,
+          "q1Ns": 585000,
+          "q3Ns": 737500,
+          "repetitionsPerSample": 2,
+          "allocationsPerRun": 500,
+          "result": 373,
+          "ops": {
+            "comparisons": 92950,
+            "pointerWrites": 500,
+            "elementMoves": 0,
+            "nodeVisits": 92950,
+            "probes": 0,
+            "rotations": 0,
+            "allocations": 500
+          }
+        },
+        "insertB": {
+          "label": "AVL tree: build",
+          "medianNs": 65000,
+          "q1Ns": 60000,
+          "q3Ns": 70000,
+          "repetitionsPerSample": 1,
+          "allocationsPerRun": 500,
+          "result": 9,
+          "ops": {
+            "comparisons": 3937,
+            "pointerWrites": 962,
+            "elementMoves": 0,
+            "nodeVisits": 3937,
+            "probes": 0,
+            "rotations": 481,
+            "allocations": 500
+          }
+        },
+        "heightA": 373,
+        "heightB": 9,
+        "sameAnswers": true,
+        "ok": true,
+        "leakedAllocations": 0
+      },
+      {
+        "case": "trees",
+        "size": 2000,
+        "samples": 7,
+        "warmups": 2,
+        "operations": 5000,
+        "a": {
+          "label": "Binary search tree: search",
+          "medianNs": 24470000,
+          "q1Ns": 24110000,
+          "q3Ns": 24655000,
+          "repetitionsPerSample": 1,
+          "allocationsPerRun": 0,
+          "result": 5000,
+          "ops": {
+            "comparisons": 3808214,
+            "pointerWrites": 0,
+            "elementMoves": 0,
+            "nodeVisits": 3808214,
+            "probes": 0,
+            "rotations": 0,
+            "allocations": 0
+          }
+        },
+        "b": {
+          "label": "AVL tree: search",
+          "medianNs": 306250,
+          "q1Ns": 291250,
+          "q3Ns": 325000,
+          "repetitionsPerSample": 8,
+          "allocationsPerRun": 0,
+          "result": 5000,
+          "ops": {
+            "comparisons": 49837,
+            "pointerWrites": 0,
+            "elementMoves": 0,
+            "nodeVisits": 49837,
+            "probes": 0,
+            "rotations": 0,
+            "allocations": 0
+          }
+        },
+        "insertA": {
+          "label": "Binary search tree: build",
+          "medianNs": 9280000,
+          "q1Ns": 9115000,
+          "q3Ns": 10005000,
+          "repetitionsPerSample": 1,
+          "allocationsPerRun": 2000,
+          "result": 1516,
+          "ops": {
+            "comparisons": 1504713,
+            "pointerWrites": 2000,
+            "elementMoves": 0,
+            "nodeVisits": 1504713,
+            "probes": 0,
+            "rotations": 0,
+            "allocations": 2000
+          }
+        },
+        "insertB": {
+          "label": "AVL tree: build",
+          "medianNs": 232500,
+          "q1Ns": 223125,
+          "q3Ns": 259375,
+          "repetitionsPerSample": 8,
+          "allocationsPerRun": 2000,
+          "result": 11,
+          "ops": {
+            "comparisons": 19785,
+            "pointerWrites": 4040,
+            "elementMoves": 0,
+            "nodeVisits": 19785,
+            "probes": 0,
+            "rotations": 2020,
+            "allocations": 2000
+          }
+        },
+        "heightA": 1516,
+        "heightB": 11,
+        "sameAnswers": true,
+        "ok": true,
+        "leakedAllocations": 0
+      }
+    ],
+    "sort": [
+      {
+        "case": "sort",
+        "size": 100,
+        "samples": 7,
+        "warmups": 2,
+        "a": {
+          "label": "Bubble sort",
+          "medianNs": 11562,
+          "q1Ns": 11328,
+          "q3Ns": 12343,
+          "repetitionsPerSample": 64,
+          "allocationsPerRun": 0,
+          "result": 174801133,
+          "ops": {
+            "comparisons": 4944,
+            "pointerWrites": 0,
+            "elementMoves": 7482,
+            "nodeVisits": 0,
+            "probes": 0,
+            "rotations": 0,
+            "allocations": 0
+          }
+        },
+        "b": {
+          "label": "Heap sort",
+          "medianNs": 4326,
+          "q1Ns": 4248,
+          "q3Ns": 4658,
+          "repetitionsPerSample": 512,
+          "allocationsPerRun": 0,
+          "result": 174801133,
+          "ops": {
+            "comparisons": 1047,
+            "pointerWrites": 0,
+            "elementMoves": 1764,
+            "nodeVisits": 0,
+            "probes": 0,
+            "rotations": 0,
+            "allocations": 0
+          }
+        },
+        "sameAnswers": true,
+        "ok": true,
+        "leakedAllocations": 0
+      },
+      {
+        "case": "sort",
+        "size": 1000,
+        "samples": 7,
+        "warmups": 2,
+        "a": {
+          "label": "Bubble sort",
+          "medianNs": 1700000,
+          "q1Ns": 1530000,
+          "q3Ns": 1962500,
+          "repetitionsPerSample": 2,
+          "allocationsPerRun": 0,
+          "result": 175000444,
+          "ops": {
+            "comparisons": 499247,
+            "pointerWrites": 0,
+            "elementMoves": 763440,
+            "nodeVisits": 0,
+            "probes": 0,
+            "rotations": 0,
+            "allocations": 0
+          }
+        },
+        "b": {
+          "label": "Heap sort",
+          "medianNs": 75625,
+          "q1Ns": 72187,
+          "q3Ns": 76562,
+          "repetitionsPerSample": 32,
+          "allocationsPerRun": 0,
+          "result": 175000444,
+          "ops": {
+            "comparisons": 16837,
+            "pointerWrites": 0,
+            "elementMoves": 27228,
+            "nodeVisits": 0,
+            "probes": 0,
+            "rotations": 0,
+            "allocations": 0
+          }
+        },
+        "sameAnswers": true,
+        "ok": true,
+        "leakedAllocations": 0
+      }
+    ],
+    "strategy": [
+      {
+        "case": "strategy",
+        "size": 0,
+        "samples": 7,
+        "warmups": 2,
+        "circuit": "monza",
+        "laps": 53,
+        "a": {
+          "label": "Fixed rule: fewest equal stints, medium/hard",
+          "medianNs": 1083,
+          "q1Ns": 1000,
+          "q3Ns": 1271,
+          "repetitionsPerSample": 2048,
+          "allocationsPerRun": 6,
+          "result": 4442411320,
+          "ops": {
+            "comparisons": 0,
+            "pointerWrites": 0,
+            "elementMoves": 0,
+            "nodeVisits": 1,
+            "probes": 0,
+            "rotations": 0,
+            "allocations": 0
+          }
+        },
+        "b": {
+          "label": "Tree search (stack DFS + branch and bound, max 3 stops, every lap)",
+          "medianNs": 23385000,
+          "q1Ns": 22565000,
+          "q3Ns": 24900000,
+          "repetitionsPerSample": 1,
+          "allocationsPerRun": 6,
+          "result": 4434795580,
+          "ops": {
+            "comparisons": 770,
+            "pointerWrites": 0,
+            "elementMoves": 979278,
+            "nodeVisits": 803595,
+            "probes": 0,
+            "rotations": 0,
+            "allocations": 0
+          }
+        },
+        "predictedA": 4442411320,
+        "predictedB": 4434795580,
+        "predictedGainUs": 7615740,
+        "nodesGenerated": 803595,
+        "strategiesEvaluated": 41356,
+        "searchStatus": "exhaustive_within_constraints",
+        "bestPlan": "S-22 M-53",
+        "fixedPlan": "M-26 H-53",
+        "ok": true,
+        "leakedAllocations": 0
+      },
+      {
+        "case": "strategy",
+        "size": 2,
+        "samples": 7,
+        "warmups": 2,
+        "circuit": "monaco",
+        "laps": 78,
+        "a": {
+          "label": "Fixed rule: fewest equal stints, medium/hard",
+          "medianNs": 1357,
+          "q1Ns": 1342,
+          "q3Ns": 1582,
+          "repetitionsPerSample": 1024,
+          "allocationsPerRun": 6,
+          "result": 5911493140,
+          "ops": {
+            "comparisons": 0,
+            "pointerWrites": 0,
+            "elementMoves": 0,
+            "nodeVisits": 1,
+            "probes": 0,
+            "rotations": 0,
+            "allocations": 0
+          }
+        },
+        "b": {
+          "label": "Tree search (stack DFS + branch and bound, max 3 stops, every lap)",
+          "medianNs": 77635000,
+          "q1Ns": 77035000,
+          "q3Ns": 78790000,
+          "repetitionsPerSample": 1,
+          "allocationsPerRun": 6,
+          "result": 5893908340,
+          "ops": {
+            "comparisons": 1250,
+            "pointerWrites": 0,
+            "elementMoves": 2853368,
+            "nodeVisits": 3000098,
+            "probes": 0,
+            "rotations": 0,
+            "allocations": 0
+          }
+        },
+        "predictedA": 5911493140,
+        "predictedB": 5893908340,
+        "predictedGainUs": 17584800,
+        "nodesGenerated": 3000098,
+        "strategiesEvaluated": 416766,
+        "searchStatus": "budget_limited_best_found",
+        "bestPlan": "S-19 M-40 S-59 S-78",
+        "fixedPlan": "M-26 H-52 M-78",
+        "ok": true,
+        "leakedAllocations": 0
+      }
+    ],
+    "queues": [
+      {
+        "case": "queues",
+        "size": 256,
+        "samples": 7,
+        "warmups": 2,
+        "operations": 100000,
+        "a": {
+          "label": "Linear queue (shift items when falsely full)",
+          "medianNs": 1372500,
+          "q1Ns": 1352500,
+          "q3Ns": 1397500,
+          "repetitionsPerSample": 2,
+          "allocationsPerRun": 1,
+          "result": 2487130315,
+          "ops": {
+            "comparisons": 0,
+            "pointerWrites": 0,
+            "elementMoves": 148960,
+            "nodeVisits": 0,
+            "probes": 0,
+            "rotations": 0,
+            "allocations": 1
+          }
+        },
+        "b": {
+          "label": "Circular queue",
+          "medianNs": 1272500,
+          "q1Ns": 1270000,
+          "q3Ns": 1302500,
+          "repetitionsPerSample": 2,
+          "allocationsPerRun": 1,
+          "result": 2487130315,
+          "ops": {
+            "comparisons": 0,
+            "pointerWrites": 0,
+            "elementMoves": 100000,
+            "nodeVisits": 0,
+            "probes": 0,
+            "rotations": 0,
+            "allocations": 1
+          }
+        },
+        "compactions": 386,
+        "sameAnswers": true,
+        "ok": true,
+        "leakedAllocations": 0
+      },
+      {
+        "case": "queues",
+        "size": 1024,
+        "samples": 7,
+        "warmups": 2,
+        "operations": 100000,
+        "a": {
+          "label": "Linear queue (shift items when falsely full)",
+          "medianNs": 1382500,
+          "q1Ns": 1350000,
+          "q3Ns": 1420000,
+          "repetitionsPerSample": 2,
+          "allocationsPerRun": 1,
+          "result": 2449147537,
+          "ops": {
+            "comparisons": 0,
+            "pointerWrites": 0,
+            "elementMoves": 149067,
+            "nodeVisits": 0,
+            "probes": 0,
+            "rotations": 0,
+            "allocations": 1
+          }
+        },
+        "b": {
+          "label": "Circular queue",
+          "medianNs": 1267500,
+          "q1Ns": 1255000,
+          "q3Ns": 1332500,
+          "repetitionsPerSample": 2,
+          "allocationsPerRun": 1,
+          "result": 2449147537,
+          "ops": {
+            "comparisons": 0,
+            "pointerWrites": 0,
+            "elementMoves": 100000,
+            "nodeVisits": 0,
+            "probes": 0,
+            "rotations": 0,
+            "allocations": 1
+          }
+        },
+        "compactions": 96,
+        "sameAnswers": true,
+        "ok": true,
+        "leakedAllocations": 0
+      }
+    ]
+  }
+}

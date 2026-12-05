@@ -509,7 +509,7 @@ static bool bench_sort(int32_t n, const BenchOptions *options, JsonWriter *out)
 }
 
 /* ------------------------------------------------------------------ */
-/* Case 5: fixed one-stop vs tree search                               */
+/* Case 5: fixed-rule baseline vs tree search                          */
 /* ------------------------------------------------------------------ */
 
 typedef struct StrategyContext {
@@ -523,7 +523,7 @@ typedef struct StrategyContext {
 static int64_t run_fixed(void *context, OpCounters *counters)
 {
     StrategyContext *c = context;
-    StrategyPlan plan = strategy_fixed_one_stop(&c->input);
+    StrategyPlan plan = strategy_fixed_baseline(&c->input);
     counters->node_visits = 1;
     return strategy_evaluate_plan(&c->input, &plan, NULL);
 }
@@ -572,17 +572,23 @@ static bool bench_strategy(int32_t circuit_id, const BenchOptions *options, Json
         char description[64];
         json_key_string(out, "circuit", spec->key);
         json_key_int(out, "laps", spec->default_laps);
-        write_measurement(out, "a", "Fixed one-stop (medium to hard at half distance)", &a);
+        write_measurement(out, "a", "Fixed rule: fewest equal stints, medium/hard", &a);
         write_measurement(out, "b", "Tree search (stack DFS + branch and bound, max 3 stops, every lap)", &b);
         json_key_int(out, "predictedA", a.result);
         json_key_int(out, "predictedB", b.result);
-        json_key_int(out, "predictedGainUs", a.result - b.result);
+        /* -1 means a plan broke a rule: never report it as a time difference. */
+        if (a.result > 0 && b.result > 0) {
+            json_key_int(out, "predictedGainUs", a.result - b.result);
+        } else {
+            json_key(out, "predictedGainUs");
+            json_null(out);
+        }
         json_key_int(out, "nodesGenerated", c.nodes);
         json_key_int(out, "strategiesEvaluated", c.evaluated);
         json_key_string(out, "searchStatus", search_status_name((SearchStatus)c.status));
         strategy_plan_describe(&c.best, description, (int32_t)sizeof description);
         json_key_string(out, "bestPlan", description);
-        StrategyPlan fixed = strategy_fixed_one_stop(&c.input);
+        StrategyPlan fixed = strategy_fixed_baseline(&c.input);
         strategy_plan_describe(&fixed, description, (int32_t)sizeof description);
         json_key_string(out, "fixedPlan", description);
     }
@@ -723,7 +729,7 @@ void bench_describe(JsonWriter *out, bool quick)
         "Next race event: linear scan vs binary heap",
         "Lap-time index: BST vs AVL tree",
         "Classification sort: bubble sort vs heap sort",
-        "Pit strategy: fixed one-stop vs tree search",
+        "Pit strategy: fixed rule vs tree search",
         "Rolling buffer: linear queue vs circular queue",
     };
     static const char *const COMPLEXITY[BENCH_CASE_COUNT][2] = {

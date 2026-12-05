@@ -157,12 +157,12 @@ static void command_strategy(Session *session, int32_t count, char **words)
         printf("  %d. %-24s %d stop(s)  predicted %s  %s\n", (int)i + 1, description,
                (int)strategy_plan_stop_count(&ranked[i].plan), time, i == 0 ? "<- recommended" : "");
     }
-    StrategyPlan fixed = strategy_fixed_one_stop(&input);
+    StrategyPlan fixed = strategy_fixed_baseline(&input);
     int64_t fixed_time = strategy_evaluate_plan(&input, &fixed, NULL);
     if (fixed_time > 0 && n > 0) {
         char description[64];
         strategy_plan_describe(&fixed, description, (int32_t)sizeof description);
-        printf("  fixed one-stop baseline %s: %+.3f s vs recommended\n", description,
+        printf("  fixed-rule baseline %s: %+.3f s vs recommended\n", description,
                (double)(fixed_time - ranked[0].predicted_us) / 1e6);
     }
     printf("  (format: compound-endlap, e.g. M-22 H-53 = mediums to lap 22, hards to the finish)\n");
@@ -232,9 +232,14 @@ static void command_bench(int32_t count, char **words)
                    json_number(t, "b", "comparisons") + json_number(t, "b", "nodeVisits") + json_number(t, "b", "elementMoves") + json_number(t, "b", "probes"),
                    b > 0 ? (double)a / (double)b : 0.0);
             if (c == BENCH_STRATEGY) {
-                printf("           predicted race time: fixed %.3f s, tree search %.3f s (gain %.3f s, %" PRId64 " nodes)\n",
-                       (double)json_number(t, NULL, "predictedA") / 1e6, (double)json_number(t, NULL, "predictedB") / 1e6,
-                       (double)json_number(t, NULL, "predictedGainUs") / 1e6, json_number(t, NULL, "nodesGenerated"));
+                int64_t fixed = json_number(t, NULL, "predictedA"), searched = json_number(t, NULL, "predictedB");
+                if (fixed > 0 && searched > 0) {
+                    printf("           predicted race time: fixed rule %.3f s, tree search %.3f s (gain %.3f s, %" PRId64 " nodes)\n",
+                           (double)fixed / 1e6, (double)searched / 1e6, (double)(fixed - searched) / 1e6,
+                           json_number(t, NULL, "nodesGenerated"));
+                } else {
+                    printf("           a plan broke a rule (fixed %" PRId64 ", search %" PRId64 "); no gain reported\n", fixed, searched);
+                }
             }
             if (c == BENCH_TREES) {
                 printf("           heights: BST %" PRId64 ", AVL %" PRId64 "\n", json_number(t, NULL, "heightA"), json_number(t, NULL, "heightB"));

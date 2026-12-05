@@ -128,7 +128,7 @@ export default function StrategyLabPage() {
                       ))}
                       <li className="baseline">
                         <div className="plan-meta">
-                          <span className="rank">Fixed one-stop</span>
+                          <span className="rank">Fixed rule</span>
                           <span className="num">{formatRaceClock(result.baseline.predictedUs)}</span>
                           <span className="num muted">{result.baseline.predictedUs > 0 ? `+${((result.baseline.predictedUs - best.predictedUs) / 1e6).toFixed(2)} s` : 'not valid from here'}</span>
                         </div>
@@ -195,7 +195,7 @@ function explain(result: StrategyResultJson, code: string): string {
   const stops = best.stints.slice(0, -1).map((s, i) => `lap ${s.toLap} for ${best.stints[i + 1].compound}s`);
   const plan = stops.length ? `pit on ${stops.join(', then ')}` : 'stay out to the flag';
   const margin = second ? ` It beats the next option by ${((second.predictedUs - best.predictedUs) / 1e6).toFixed(2)} s.` : '';
-  const baseline = result.baseline.predictedUs > 0 ? ` The fixed one-stop would be ${((result.baseline.predictedUs - best.predictedUs) / 1e6).toFixed(1)} s slower.` : '';
+  const baseline = result.baseline.predictedUs > 0 ? ` The fixed-rule baseline (fewest equal stints) would be ${((result.baseline.predictedUs - best.predictedUs) / 1e6).toFixed(1)} s slower.` : '';
   const scope = result.status === 'exhaustive_within_constraints'
     ? `Every plan on this grid (at most ${result.constraints.maxStops} stops, pit laps every ${result.constraints.lapStep}) was either evaluated or provably slower, so this is the best on that grid and model, not necessarily outside it.`
     : `The node budget ran out first, so this is the best plan found; a better one may exist on the grid.`;

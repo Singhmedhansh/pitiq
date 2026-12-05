@@ -90,7 +90,7 @@ Strategy search for VAR from lap 11 (medium, 11 laps old), weather dry
   3. M-18 S-36 S-53           2 stop(s)  predicted 58:26.340  
   4. M-18 S-34 S-53           2 stop(s)  predicted 58:26.588  
   5. M-20 S-36 S-53           2 stop(s)  predicted 58:26.595  
-  fixed one-stop baseline M-26 H-53: +7.512 s vs recommended
+  fixed-rule baseline M-32 H-53: +10.574 s vs recommended
   (format: compound-endlap, e.g. M-22 H-53 = mediums to lap 22, hards to the finish)
 
 >  inspect sectors

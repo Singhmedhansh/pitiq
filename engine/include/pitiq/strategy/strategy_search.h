@@ -125,7 +125,8 @@ const char   *reject_reason_name(RejectReason reason);
    Returns -1 if the plan breaks a rule (reason written if not NULL). */
 int64_t strategy_evaluate_plan(const StrategyInput *input, const StrategyPlan *plan, RejectReason *reason);
 
-/* The fixed baseline: one stop at half distance, mediums then hards. */
-StrategyPlan strategy_fixed_one_stop(const StrategyInput *input);
+/* The fixed baseline (no search): the fewest equal stints every tyre can legally
+   run, medium then hard alternating. One stop at half distance where that fits. */
+StrategyPlan strategy_fixed_baseline(const StrategyInput *input);
 
 #endif

@@ -1,0 +1,49 @@
+PitIQ — Formula 1 race strategy simulator (native C17 build)
+Simulated model with fictional teams and drivers; not real F1 data.
+New race: Monza (simplified layout), 53 laps, 20 cars, seed 2026. Type 'help' for commands.
+
+pitiq> 
+> bench
+
+Benchmarks (native C, clock resolution 26 ns; 21 samples, 5 warm-ups, >= 10 ms per sample)
+Times are medians per run on THIS machine [interquartile range]; operation counts are exact.
+
+lookup
+  n=100    A      410.017 us [402.656-477.500]  ops 200532     | B       41.399 us [37.650-43.768]  ops 4656       | A/B 9.9x
+  n=1000   A     4696.972 us [4602.908-4883.811]  ops 2014732    | B       50.672 us [49.004-53.227]  ops 5408       | A/B 92.7x
+  n=10000  A    41766.161 us [40382.932-42416.137]  ops 19834732   | B       53.418 us [49.000-58.123]  ops 5030       | A/B 781.9x
+
+events
+  n=100    A      445.578 us [438.956-450.092]  ops 500100     | B      452.289 us [434.819-461.006]  ops 149075     | A/B 1.0x
+  n=1000   A     4166.898 us [3941.938-4345.252]  ops 5001000    | B      747.940 us [718.439-758.562]  ops 234484     | A/B 5.6x
+  n=10000  A    42731.761 us [41483.381-43626.141]  ops 50010000   | B     1255.979 us [1199.435-1575.396]  ops 365148     | A/B 34.0x
+
+trees
+  n=1000   A     6538.871 us [6358.505-6622.213]  ops 3735130    | B      423.658 us [409.613-435.921]  ops 89984      | A/B 15.4x
+           heights: BST 751, AVL 10
+  n=4000   A    32398.090 us [31840.114-33800.952]  ops 15192224   | B      546.601 us [523.707-555.344]  ops 109406     | A/B 59.3x
+           heights: BST 3027, AVL 12
+  n=10000  A    85217.661 us [83703.901-94757.350]  ops 38226770   | B      661.260 us [658.812-665.572]  ops 123718     | A/B 128.9x
+           heights: BST 7567, AVL 14
+
+sort
+  n=100    A       10.205 us [9.786-10.473]  ops 12426      | B        3.238 us [3.160-3.335]  ops 2811       | A/B 3.2x
+  n=1000   A     1036.464 us [1014.208-1054.163]  ops 1262687    | B       49.056 us [47.822-54.652]  ops 44065      | A/B 21.1x
+  n=5000   A    25491.580 us [24832.109-25774.301]  ops 31187703   | B      371.857 us [364.234-380.120]  ops 279012     | A/B 68.6x
+
+strategy
+  n=0      A        1.031 us [1.020-1.056]  ops 1          | B    17699.201 us [17457.580-17916.728]  ops 1783643    | A/B 0.0x
+           predicted race time: fixed rule 4442.411 s, tree search 4434.796 s (gain 7.616 s, 803595 nodes)
+  n=1      A        1.108 us [1.058-1.191]  ops 1          | B    17912.871 us [17627.873-18210.271]  ops 1783084    | A/B 0.0x
+           predicted race time: fixed rule 4728.198 s, tree search 4719.449 s (gain 8.749 s, 836160 nodes)
+  n=2      A        1.345 us [1.314-1.375]  ops 1          | B    54828.457 us [53535.876-56233.299]  ops 5854716    | A/B 0.0x
+           predicted race time: fixed rule 5911.493 s, tree search 5893.908 s (gain 17.585 s, 3000098 nodes)
+
+queues
+  n=256    A     1096.839 us [1057.352-1110.909]  ops 148960     | B     1099.690 us [1088.010-1123.968]  ops 100000     | A/B 1.0x
+  n=1024   A     1126.403 us [1107.028-1143.100]  ops 149067     | B     1097.982 us [1070.867-1134.780]  ops 100000     | A/B 1.0x
+  n=4096   A     1153.387 us [1100.353-1209.771]  ops 147066     | B     1126.677 us [1105.507-1146.276]  ops 100000     | A/B 1.0x
+
+A = first (simpler) implementation, B = second. ops = comparisons + visits + moves + probes.
+
+pitiq> 

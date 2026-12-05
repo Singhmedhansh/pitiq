@@ -48,3 +48,15 @@ Recovery file: if context is lost, read this file, then the Phase 0 documents, t
 - /circuits/: 3 circuits; BFS/DFS on adjacency list or matrix, run in C (graph_search.c) and replayed; search tree, hop distances, frontier size, list-vs-matrix cost counted in C, pit connectivity, adjacency list and matrix tables, C source.
 - Defect fixed: switching structure in the Lab showed the previous structure's live snapshot (stale state); snapshots are now keyed by structure and car.
 - Added @lab region graph_neighbours (comment-only C change); WASM rebuilt; tests 4 configs pass; equivalence re-run.
+
+## Defect found in Phase 7 (fixed)
+- The Performance page showed "tree search found a plan -5893.908 s faster" at Monaco. Cause: the fixed baseline "one stop at half distance" is an ILLEGAL plan at Monaco (78 laps; a 39-lap medium stint exceeds the tyre's maximum stint), so strategy_evaluate_plan returned -1, and the benchmark subtracted -1 as if it were a time.
+- Fix: strategy_fixed_one_stop -> strategy_fixed_baseline: a fixed rule (no search) using the fewest equal stints of the REMAINING laps that every tyre can legally run, alternating medium/hard (one stop at half distance where it fits, e.g. Monza from the start). The benchmark and CLI now refuse to report a gain when either plan is invalid (JSON predictedGainUs = null).
+- Regression test test_fixed_baseline_is_legal_on_every_circuit (all 3 circuits, several mid-race states).
+- CLI golden file regenerated: the single changed line is the baseline line (mid-race at lap 12: M-32 H-53 instead of M-26 H-53). Race output otherwise unchanged.
+- Docs to update in Phase 9: wording "fixed one-stop" -> "fixed-rule baseline".
+
+## Phase 7 — Performance Analytics (done, 2026-12-05)
+- /performance/: runs the C benchmark harness (engine/src/bench) in a dedicated worker; 6 cases, quick/full modes, per-case re-run, median + IQR whiskers on a log axis (2 series, validated palette #257de0/#c81e2b, circle vs square markers), exact op counts, allocations, A÷B, answer-equality and leak checks, environment (timer resolution, cross-origin isolation), methodology, JSON download.
+- Saved: reports/bench/2026-12-05/native-gcc-release.txt (full native run, Release build) and browser-quick-chrome.json (headless Chrome, quick mode). Honest finding: linear vs circular queue are within noise at these capacities (only ~96 compactions per 100k ops).
+- Tests: 4 configurations pass (70 Unity cases + CLI); native vs WASM 120/120 identical.

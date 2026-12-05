@@ -10,7 +10,7 @@ static const SourceHash SOURCE_HASHES[SOURCE_HASH_COUNT] = {
     {"race_event.c", "d520eac6d497390951ea4af95d09679236c867650d6073f4c85f669dc7557e4e"},
     {"strategy_plan.c", "95daa52192340f94a8f2adb61c26fed5b267dff8d3ed5eb78cfdec7de84e69d3"},
     {"tyre.c", "1ccd3fdf8bd620578d0130ac7d8f80bf598f44f2250a6bb105fa30a52e597df7"},
-    {"benchmarks.c", "57f3eebd73fc237aca2c581e69abc4ff1e232816eddc8cce826934169fc6cd9f"},
+    {"benchmarks.c", "f961113b66c2c7202877e2a72aec782176507bbbfb7ad803d1a8ab679154d5db"},
     {"clock.c", "9c6c0ef157e4a339075761fd07c71bf875caeb539ca11a61afd596707f5fd650"},
     {"counters.c", "b0b0f7a54b6ae64b921c51fdf043d68931b7befb7cb40b8a13438ea46b477c30"},
     {"fixed_pool.c", "592418e309812918286c98485fcca0e1a913b144c30b3baa562fda4c3486e973"},
@@ -46,6 +46,6 @@ static const SourceHash SOURCE_HASHES[SOURCE_HASH_COUNT] = {
     {"lab_demos.c", "afe30e8fd20349a3d46378f906883f8dc72599eb31abb47dbcefc518ff1b6896"},
     {"race_engine.c", "9f418caf73741f5ede7d116cbe67d3975d4aa8cafd6ef917e20fbe5a873f3a13"},
     {"strategy_editor.c", "9f1b06a4a4701d3856909a6d1422fa923e7289e73cf69b7135f0aae39e84f171"},
-    {"strategy_search.c", "9b65672b4ced0288c4fb0eee5340e0c5c09be9233cec44ff0a33eac3e6e19e8e"},
+    {"strategy_search.c", "76870b7ed16cd75bb3c240834a768859ed6f99bbc244d366dc0aa7f6cbb47029"},
 };
 #endif

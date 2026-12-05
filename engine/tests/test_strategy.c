@@ -3,6 +3,7 @@
 #include "test_support.h"
 
 #include "pitiq/model/tyre_model.h"
+#include "pitiq/sim/circuit.h"
 #include "pitiq/strategy/strategy_search.h"
 
 #include <string.h>
@@ -288,6 +289,40 @@ static void test_invalid_inputs_are_refused(void)
     TEST_ASSERT_FALSE(strategy_search_begin(&search, &in));
 }
 
+/* Regression: the fixed baseline was "one stop at half distance", which is an
+   illegal plan at Monaco (78 laps: a 39-lap medium stint is past its limit),
+   so the baseline evaluated to -1 and the benchmark reported a nonsense gain.
+   The baseline must be a legal plan on every circuit, also mid-race. */
+static void test_fixed_baseline_is_legal_on_every_circuit(void)
+{
+    for (int32_t id = 0; id < CIRCUIT_COUNT; id++) {
+        const CircuitSpec *spec = circuit_spec(id);
+        for (int32_t done = 0; done < spec->default_laps - 12; done += 7) {
+            StrategyInput input = strategy_default_input();
+            input.model.base_lap_us = spec->base_lap_us;
+            input.model.abrasiveness_permille = spec->abrasiveness_permille;
+            input.model.race_laps = spec->default_laps;
+            input.model.pit_lane_us = spec->pit_lane_us;
+            input.laps_done = done;
+            input.current_compound = COMPOUND_MEDIUM;
+            input.current_age = done == 0 ? 0 : (done % 10);
+            input.compounds_used_mask = done == 0 ? 0 : (1u << COMPOUND_MEDIUM);
+            StrategyPlan plan = strategy_fixed_baseline(&input);
+            RejectReason why = REJECT_NONE;
+            int64_t time = strategy_evaluate_plan(&input, &plan, &why);
+            TEST_ASSERT_EQUAL_INT_MESSAGE(REJECT_NONE, why, spec->key);
+            TEST_ASSERT_TRUE_MESSAGE(time > 0, spec->key);
+            TEST_ASSERT_EQUAL_INT(spec->default_laps, plan.stints[plan.stint_count - 1].end_lap);
+        }
+    }
+    /* Where one stop fits, the baseline is exactly one stop at half distance. */
+    StrategyInput monza = strategy_default_input();
+    monza.model.race_laps = 53;
+    StrategyPlan one = strategy_fixed_baseline(&monza);
+    TEST_ASSERT_EQUAL_INT(2, one.stint_count);
+    TEST_ASSERT_EQUAL_INT(26, one.stints[0].end_lap);
+}
+
 int main(void)
 {
     UNITY_BEGIN();
@@ -301,5 +336,6 @@ int main(void)
     RUN_TEST(test_safety_car_discount_makes_an_immediate_stop_attractive);
     RUN_TEST(test_display_tree_and_json);
     RUN_TEST(test_invalid_inputs_are_refused);
+    RUN_TEST(test_fixed_baseline_is_legal_on_every_circuit);
     return UNITY_END();
 }

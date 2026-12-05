@@ -29,7 +29,7 @@ typedef enum BenchCase {
     BENCH_EVENTS = 1,       /* linear scan for the next event vs binary heap */
     BENCH_TREES = 2,        /* BST vs AVL search on nearly sorted lap times */
     BENCH_SORT = 3,         /* bubble sort vs heap sort */
-    BENCH_STRATEGY = 4,     /* fixed one-stop vs tree search (speed AND quality) */
+    BENCH_STRATEGY = 4,     /* fixed-rule baseline vs tree search (speed AND quality) */
     BENCH_QUEUES = 5        /* linear queue (with compaction) vs circular queue */
 } BenchCase;
 

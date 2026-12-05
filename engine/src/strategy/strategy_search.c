@@ -498,18 +498,41 @@ int64_t strategy_evaluate_plan(const StrategyInput *input, const StrategyPlan *p
     return total_time;
 }
 
-StrategyPlan strategy_fixed_one_stop(const StrategyInput *input)
+/* The baseline the search is compared against: a fixed rule, no search.
+   Split the remaining laps into the fewest EQUAL stints that every tyre can
+   legally run (one stop at half distance where that fits), alternating
+   medium and hard. At Monza that is one stop at half distance; at Monaco,
+   78 laps, a 39-lap medium stint is past the tyre's limit, so it becomes
+   two stops. O(MAX_STINTS^2) work and independent of the race length. */
+StrategyPlan strategy_fixed_baseline(const StrategyInput *input)
 {
     int32_t total = input->model.race_laps;
-    StrategyPlan plan = strategy_plan_empty(input->laps_done, input->laps_done == 0 ? 0 : input->current_age);
+    int32_t remaining = total - input->laps_done;
+    int32_t first_age = input->laps_done == 0 ? 0 : input->current_age;
     Compound first = input->laps_done == 0 ? COMPOUND_MEDIUM : input->current_compound;
-    int32_t pit_lap = total / 2;
-    if (pit_lap <= input->laps_done) {
-        pit_lap = input->laps_done + 1;
+    StrategyPlan plan = strategy_plan_empty(input->laps_done, first_age);
+    for (int32_t stops = 1; stops < MAX_STINTS; stops++) {
+        bool legal = remaining >= stops + 1;
+        Compound compound = first;
+        int32_t start = input->laps_done;
+        plan = strategy_plan_empty(input->laps_done, first_age);
+        for (int32_t s = 0; s <= stops; s++) {
+            int32_t end = input->laps_done + (int32_t)((int64_t)remaining * (s + 1) / (stops + 1));
+            if (s > 0) {
+                compound = compound == COMPOUND_HARD ? COMPOUND_MEDIUM : COMPOUND_HARD;
+            }
+            int32_t age_at_end = (s == 0 ? first_age : 0) + end - start;
+            if (age_at_end > tyre_max_stint(compound)) {
+                legal = false;
+            }
+            strategy_plan_add_stint(&plan, compound, end);
+            start = end;
+        }
+        if (legal) {
+            return plan;
+        }
     }
-    strategy_plan_add_stint(&plan, first, pit_lap);
-    strategy_plan_add_stint(&plan, first == COMPOUND_HARD ? COMPOUND_MEDIUM : COMPOUND_HARD, total);
-    return plan;
+    return plan;    /* no equal split is legal; strategy_evaluate_plan will say why */
 }
 
 /* ---------- reporting ---------- */
@@ -598,11 +621,11 @@ void strategy_search_to_json(StrategySearch *search, JsonWriter *out, bool inclu
         json_end_object(out);
     }
     json_end_array(out);
-    StrategyPlan baseline = strategy_fixed_one_stop(in);
+    StrategyPlan baseline = strategy_fixed_baseline(in);
     int64_t baseline_time = strategy_evaluate_plan(in, &baseline, NULL);
     json_key(out, "baseline");
     json_begin_object(out);
-    json_key_string(out, "name", "fixed one-stop at half distance");
+    json_key_string(out, "name", "fixed rule: fewest equal stints");
     json_key_int(out, "predictedUs", baseline_time);
     write_plan(out, &baseline);
     json_end_object(out);

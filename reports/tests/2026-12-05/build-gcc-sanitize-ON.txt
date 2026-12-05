@@ -1,26 +1,32 @@
 [  2%] Built target unity
-[  3%] Building C object CMakeFiles/pitiq_core.dir/src/dsa/graph_search.c.o
-[  5%] Building C object CMakeFiles/pitiq_core.dir/src/sim/race_engine.c.o
-[  6%] Linking C static library libpitiq_core.a
+[  3%] Building C object CMakeFiles/pitiq_core.dir/src/bench/benchmarks.c.o
+[  5%] Building C object CMakeFiles/pitiq_core.dir/src/strategy/strategy_search.c.o
+[  6%] Building C object CMakeFiles/pitiq_core.dir/src/sim/lab_demos.c.o
+[  7%] Building C object CMakeFiles/pitiq_core.dir/src/sim/race_engine.c.o
+[  9%] Linking C static library libpitiq_core.a
 [ 59%] Built target pitiq_core
 [ 61%] Linking C executable test_core
-[ 62%] Linking C executable pitiq
+[ 62%] Building C object CMakeFiles/pitiq.dir/cli/commands.c.o
 [ 63%] Linking C executable test_editor
 [ 64%] Linking C executable test_graph_hash
 [ 67%] Built target test_core
-[ 71%] Built target pitiq
-[ 74%] Built target test_editor
-[ 75%] Linking C executable test_heaps_sort
-[ 77%] Built target test_graph_hash
-[ 79%] Linking C executable test_stacks_queues
-[ 80%] Linking C executable test_lists
-[ 81%] Building C object CMakeFiles/test_race.dir/tests/test_race.c.o
-[ 84%] Built target test_heaps_sort
-[ 87%] Built target test_stacks_queues
-[ 89%] Built target test_lists
-[ 90%] Linking C executable test_strategy
-[ 92%] Linking C executable test_trees
-[ 94%] Built target test_strategy
-[ 97%] Built target test_trees
-[ 98%] Linking C executable test_race
-[100%] Built target test_race
+[ 70%] Built target test_editor
+[ 72%] Built target test_graph_hash
+[ 74%] Linking C executable test_heaps_sort
+[ 75%] Building C object CMakeFiles/test_race.dir/tests/test_race.c.o
+[ 76%] Linking C executable test_lists
+[ 79%] Built target test_heaps_sort
+[ 81%] Built target test_lists
+[ 83%] Linking C executable test_stacks_queues
+[ 84%] Building C object CMakeFiles/test_strategy.dir/tests/test_strategy.c.o
+[ 85%] Building C object CMakeFiles/pitiq.dir/cli/main.c.o
+[ 88%] Built target test_stacks_queues
+[ 89%] Linking C executable test_trees
+[ 92%] Built target test_trees
+[ 93%] Building C object CMakeFiles/pitiq.dir/cli/print_structures.c.o
+[ 94%] Linking C executable test_race
+[ 96%] Built target test_race
+[ 97%] Linking C executable test_strategy
+[ 98%] Built target test_strategy
+[100%] Linking C executable pitiq
+[100%] Built target pitiq
