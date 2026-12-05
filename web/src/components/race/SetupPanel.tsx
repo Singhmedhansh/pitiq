@@ -38,7 +38,7 @@ export function SetupPanel() {
           <input type="number" min={5} max={100} value={draft.laps || circuit.laps} onChange={(e) => update({ laps: Number(e.target.value) })} />
         </label>
         <label className="field">Cars
-          <input type="number" min={2} max={20} value={draft.cars} onChange={(e) => update({ cars: Number(e.target.value) })} />
+          <input type="number" min={2} max={22} value={draft.cars} onChange={(e) => update({ cars: Number(e.target.value) })} />
         </label>
         <label className="field">Seed
           <input type="number" min={0} value={draft.seed} onChange={(e) => update({ seed: Number(e.target.value) })} />
