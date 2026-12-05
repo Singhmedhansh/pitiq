@@ -60,3 +60,12 @@ Recovery file: if context is lost, read this file, then the Phase 0 documents, t
 - /performance/: runs the C benchmark harness (engine/src/bench) in a dedicated worker; 6 cases, quick/full modes, per-case re-run, median + IQR whiskers on a log axis (2 series, validated palette #257de0/#c81e2b, circle vs square markers), exact op counts, allocations, A÷B, answer-equality and leak checks, environment (timer resolution, cross-origin isolation), methodology, JSON download.
 - Saved: reports/bench/2026-12-05/native-gcc-release.txt (full native run, Release build) and browser-quick-chrome.json (headless Chrome, quick mode). Honest finding: linear vs circular queue are within noise at these capacities (only ~96 compactions per 100k ops).
 - Tests: 4 configurations pass (70 Unity cases + CLI); native vs WASM 120/120 identical.
+
+## Phase 8 — Overview, explainers, responsive review (done, 2026-12-05)
+- Overview (/): the hero is the live race (shared engine race; autoplays unless the reader prefers reduced motion) with the running order labelled as the doubly linked list; table of 7 families / 16 implementation variants (counts from DSA_SYLLABUS_MAPPING.md); page index.
+- Explainers (Motion + SVG, driven by the engine's deterministic demo traces, with step controls, caption = trace message + C file/line, autoplay only when scrolled into view, reduced-motion = no autoplay and no tweening):
+  1. "An overtake is six pointer writes" (dlist trace; pointers drawn per step; non-adjacent pointers arc; nodes slide only when the list is consistent again).
+  2. "The next thing to happen is always at the root" (priority_queue trace; items keyed by insertion sequence so sifts show as swaps in tree and array).
+- Remotion not used (licence question for team size unresolved); Motion/SVG instead, as decided in Phase 0.
+- React Bits: evaluated, NOT used. Its effect components (text shimmer, particle backgrounds, animated counters, scroll fade-ins) are decorative; this product's motion carries data (cars on track, tower reordering, pointer rewiring, heap sifts), and the design rules reserve motion for that. Can be added on request.
+- Responsive: scripts/responsive.mjs at 1440/1024/768/390 over 6 pages: 0 horizontal overflows after fixes (single-column grids used 1fr; parent grids with implicit columns; families table wrapper; long demo button labels). Screenshots in reports/responsive/2026-12-05/.

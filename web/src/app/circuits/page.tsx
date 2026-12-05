@@ -89,7 +89,7 @@ export default function CircuitExplorerPage() {
       <div className="explorer-controls" role="group" aria-label="Search settings">
         <div className="segmented" role="group" aria-label="Circuit">
           {CIRCUITS.map((id) => (
-            <button key={id} aria-pressed={circuitId === id} onClick={() => setCircuitId(id)}>{circuits[id]?.name ?? '…'}</button>
+            <button key={id} aria-pressed={circuitId === id} onClick={() => setCircuitId(id)}>{circuits[id]?.name.replace(' (simplified layout)', '') ?? '…'}</button>
           ))}
         </div>
         <div className="segmented" role="group" aria-label="Algorithm">
