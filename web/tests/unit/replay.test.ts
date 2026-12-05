@@ -6,7 +6,7 @@ import { describe, expect, it } from 'vitest';
 import { clockOf, flags, replay } from '@/engine/replay';
 import { engine } from './engine';
 
-const SETUP = { seed: 2026, circuitId: 0, laps: 53, cars: 20, incidents: true, weather: true, retirements: true };
+const SETUP = { seed: 2026, circuitId: 0, laps: 53, cars: 22, incidents: true, weather: true, retirements: true };
 
 describe('rebuilding a race in another engine instance', () => {
   it('matches the live race after a safety car, rain, a retirement and an applied plan', async () => {
