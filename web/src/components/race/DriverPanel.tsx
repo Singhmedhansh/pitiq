@@ -5,13 +5,14 @@ import { useRace } from '@/race/RaceProvider';
 import { CompoundBadge } from '@/components/Compound';
 import { formatGap, formatLapTime, formatSeconds } from '@/race/format';
 import { LapChart } from './LapChart';
+import { TelemetryTrend } from './TelemetryTrend';
 
 type Detail = DriverDetail & { laps: [number, number][] };
 
 interface PitNode { id: number; next: number; lap: number; off: string; on: string; offAge: number; stationaryUs: number; lossUs: number; conditions: number }
 
 export function DriverPanel({ frame, config }: { frame: Frame; config: RaceConfigJson }) {
-  const { selectedCar, call, revision } = useRace();
+  const { selectedCar, call, revision, lapHistory } = useRace();
   const [detail, setDetail] = useState<Detail | null>(null);
   // Refresh about four times a second (details are heavier than the frame).
   useEffect(() => {
@@ -22,7 +23,7 @@ export function DriverPanel({ frame, config }: { frame: Frame; config: RaceConfi
   const info = config.drivers[selectedCar];
   const team = config.teams[info.teamId];
   const car = frame.cars.find((c) => c.id === selectedCar);
-  if (!detail || !car) return <section className="panel driver-panel"><p className="empty">Loading driver…</p></section>;
+  if (!detail || detail.id !== selectedCar || !car) return <section className="panel driver-panel"><p className="empty">Loading driver…</p></section>;
   const pitNodes = ((detail.pitHistory as unknown as { nodes: PitNode[] })?.nodes) ?? [];
   const telemetry = detail.telemetry;
   const sectorTimes = telemetry ? telemetry.slots.map((s, i) => ({ s, i })).filter((x) => x.s) : [];
@@ -48,6 +49,7 @@ export function DriverPanel({ frame, config }: { frame: Frame; config: RaceConfi
           <h3 className="sub">Lap times <span className="tag simulated">simulated</span></h3>
           <LapChart laps={detail.laps} totalLaps={frame.totalLaps} pitLaps={pitNodes.map((p) => p.lap + 1)} label={`Lap times for ${info.code}`} />
         </div>
+        <TelemetryTrend samples={lapHistory.get(selectedCar) ?? []} totalLaps={frame.totalLaps}/>
         <div>
           <h3 className="sub">Last {ordered.length} sector times <span className="note">circular queue, capacity {telemetry?.capacity}</span></h3>
           {sectorTimes.length === 0 ? <p className="note">No sectors yet.</p> : <div className="sector-strip" role="list">

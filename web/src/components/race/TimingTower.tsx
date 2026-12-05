@@ -20,6 +20,7 @@ export function TimingTower({ frame, config, selectedCar, onSelect, fastestCar }
           <button aria-pressed={mode === 'leader'} onClick={() => setMode('leader')}>To leader</button>
         </div>
       </div>
+      <div className="tower-columns" aria-hidden><span>Pos</span><span/><span>Driver</span><span>Gap</span><span>Tyre</span><span>Stops</span></div>
       <ol className="tower-list">
         {frame.cars.map((car) => {
           const driver = config.drivers[car.id];
