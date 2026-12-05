@@ -8,3 +8,4 @@ web/public/pitiq.wasm
 spikes/c17-toolchain/out/
 reports/tmp/
 toolchain/
+src/lab/generated/

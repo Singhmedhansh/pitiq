@@ -29,17 +29,21 @@ typedef struct DriverData {
 } DriverData;
 
 static const TeamData TEAMS[TEAM_COUNT] = {
-    {"VRT", "Vantera Racing", "#1F4E9C", 0},
-    {"HLC", "Halcyon Motorsport", "#0E7C7B", 120000},
-    {"KST", "Kestrel GP", "#D9822B", 220000},
-    {"ORB", "Orbis Racing", "#6A3D9A", 330000},
-    {"NVA", "Novara Corse", "#B8336A", 430000},
-    {"TRD", "Tridente F1", "#2E8B57", 520000},
-    {"AXL", "Axial Racing", "#4D4D4D", 610000},
-    {"MER", "Meridian Motorsport", "#3A87C8", 700000},
-    {"PLS", "Polaris Grand Prix", "#C49A00", 790000},
-    {"SLT", "Saltire Racing", "#7A5230", 880000},
+    {"VRT", "Vantera Racing", "#257de0", 0},
+    {"HLC", "Halcyon Motorsport", "#f47230", 120000},
+    {"KST", "Kestrel GP", "#00b894", 220000},
+    {"ORB", "Orbis Racing", "#f2a600", 330000},
+    {"NVA", "Novara Corse", "#ee7fac", 430000},
+    {"TRD", "Tridente F1", "#008a17", 520000},
+    {"AXL", "Axial Racing", "#6a4ce2", 610000},
+    {"MER", "Meridian Motorsport", "#ec4647", 700000},
+    {"PLS", "Polaris Grand Prix", "#257de0", 790000},
+    {"SLT", "Saltire Racing", "#f47230", 880000},
 };
+
+/* Team colours: the validated 8-hue categorical palette (dataviz skill). Teams 9 and 10
+   reuse hues 1 and 2 and are drawn as hollow markers, and every car is labelled
+   with its driver code, so identity never relies on colour alone. */
 
 /* Ordered so that the first N drivers spread across the teams. */
 static const DriverData DRIVERS[MAX_CARS] = {
@@ -305,7 +309,8 @@ StrategyInput race_strategy_input(const Race *race, const Driver *driver)
     input.choose_start_compound = driver->laps_completed == 0 && race->clock_us == 0;
     input.current_compound = driver->tyre.compound;
     input.current_age = driver->tyre.age_laps;
-    input.compounds_used_mask = driver->compounds_used_mask;
+    /* Before the start no tyre has been raced yet: the start compound is a choice. */
+    input.compounds_used_mask = input.choose_start_compound ? 0 : driver->compounds_used_mask;
     input.driver_offset_us = driver->skill_offset_us;
     input.weather = race->weather;
     input.pit_loss_us = race->model.pit_lane_us + EXPECTED_STATIONARY_US;

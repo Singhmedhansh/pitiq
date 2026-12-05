@@ -263,6 +263,40 @@ static void test_lookup_tables_and_queries(void)
     race_destroy(race);
 }
 
+/* Regression: before the start, plans must still use two dry compounds. */
+static void test_pre_race_plans_obey_two_compound_rule(void)
+{
+    for (int32_t circuit = 0; circuit < CIRCUIT_COUNT; circuit++) {
+        Race *race = make(2026, circuit, 0, 20);
+        for (int32_t car = 0; car < race->car_count; car++) {
+            StrategyInput input = race_strategy_input(race, &race->drivers[car]);
+            TEST_ASSERT_TRUE(input.choose_start_compound);
+            TEST_ASSERT_EQUAL_INT32(0, input.compounds_used_mask);
+            input.max_stops = 3;
+            StrategySearch search;
+            TEST_ASSERT_TRUE(strategy_search_begin(&search, &input));
+            strategy_search_run(&search);
+            RankedStrategy ranked[STRATEGY_MAX_K];
+            int32_t n = strategy_search_results(&search, ranked, STRATEGY_MAX_K);
+            for (int32_t i = 0; i < n; i++) {
+                int32_t mask = 0;
+                for (int32_t s = 0; s < ranked[i].plan.stint_count; s++) {
+                    mask |= 1 << ranked[i].plan.stints[s].compound;
+                }
+                TEST_ASSERT_TRUE_MESSAGE(mask != 1 && mask != 2 && mask != 4, "plan uses a single compound");
+            }
+            strategy_search_end(&search);
+            /* The plan each car actually races with obeys the rule too. */
+            int32_t mask = 0;
+            for (int32_t s = 0; s < race->drivers[car].plan.stint_count; s++) {
+                mask |= 1 << race->drivers[car].plan.stints[s].compound;
+            }
+            TEST_ASSERT_TRUE(mask != 1 && mask != 2 && mask != 4);
+        }
+        race_destroy(race);
+    }
+}
+
 static void test_bad_configurations_are_refused(void)
 {
     RaceConfig config = race_default_config();
@@ -309,6 +343,7 @@ int main(void)
     RUN_TEST(test_sim8_pit_stop_effects);
     RUN_TEST(test_sim10_repeated_create_destroy_and_allocation_failures);
     RUN_TEST(test_lookup_tables_and_queries);
+    RUN_TEST(test_pre_race_plans_obey_two_compound_rule);
     RUN_TEST(test_bad_configurations_are_refused);
     RUN_TEST(test_lab_demos_produce_traces);
     return UNITY_END();

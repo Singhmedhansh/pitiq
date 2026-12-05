@@ -42,3 +42,9 @@ Recovery file: if context is lost, read this file, then the Phase 0 documents, t
 - Pit stop decisions: each car plans with the strategy engine at the start (70 % best, 20 % 2nd, 10 % 3rd plan for variety) and re-plans on SC/VSC/weather.
 - ARCHITECTURE: benchmarks live in engine/src/bench (shared by CLI and WASM).
 - clang sanitizer runtime needed `apt-get install libclang-rt-18-dev`.
+
+## Phase 6 — DSA Laboratory and Circuit Explorer (done, 2026-12-05)
+- /lab/: 14 catalogue entries across Units I–V; live engine snapshots, labelled demonstration traces (14 scenarios), live trace capture from the running race, step player, C source with SHA-256 verification against the compiled engine, complexity table, operation counters, BST/AVL traversal playback from the C traversal functions.
+- /circuits/: 3 circuits; BFS/DFS on adjacency list or matrix, run in C (graph_search.c) and replayed; search tree, hop distances, frontier size, list-vs-matrix cost counted in C, pit connectivity, adjacency list and matrix tables, C source.
+- Defect fixed: switching structure in the Lab showed the previous structure's live snapshot (stale state); snapshots are now keyed by structure and car.
+- Added @lab region graph_neighbours (comment-only C change); WASM rebuilt; tests 4 configs pass; equivalence re-run.

@@ -692,6 +692,21 @@ int32_t api_editor_apply(StrategyEditor *editor, int32_t start_lap, int32_t star
     return strategy_editor_apply(editor, plan);
 }
 
+/* Starts a fresh history whose current plan is the given one (nothing to undo yet). */
+EXPORT("api_editor_reset")
+int32_t api_editor_reset(StrategyEditor *editor, int32_t start_lap, int32_t start_age, const int32_t *pairs, int32_t stint_count)
+{
+    if (stint_count < 1 || stint_count > MAX_STINTS) {
+        return 0;
+    }
+    StrategyPlan plan = strategy_plan_empty(start_lap, start_age);
+    for (int32_t i = 0; i < stint_count; i++) {
+        strategy_plan_add_stint(&plan, (Compound)pairs[2 * i], pairs[2 * i + 1]);
+    }
+    strategy_editor_destroy(editor);
+    return strategy_editor_create(editor, plan);
+}
+
 EXPORT("api_editor_undo") int32_t api_editor_undo(StrategyEditor *editor) { return strategy_editor_undo(editor); }
 EXPORT("api_editor_redo") int32_t api_editor_redo(StrategyEditor *editor) { return strategy_editor_redo(editor); }
 
@@ -731,3 +746,30 @@ const char *api_bench_run_json(int32_t which, int32_t size_index, int32_t sample
 }
 
 EXPORT("api_timer_resolution_ns") double api_timer_resolution_ns(void) { return (double)bench_timer_resolution_ns(); }
+
+/* All laps of one driver, read from the AVL lap index by an in-order traversal
+   (so they come out fastest first; the page re-orders them by lap number). */
+static void collect_driver_laps(const AvlNode *node, int32_t car_id, JsonWriter *out)
+{
+    if (node == NULL) {
+        return;
+    }
+    collect_driver_laps(node->left, car_id, out);
+    if (node->record.driver_id == car_id) {
+        json_begin_array(out);
+        json_int(out, node->record.lap);
+        json_int(out, node->record.lap_time_us);
+        json_end_array(out);
+    }
+    collect_driver_laps(node->right, car_id, out);
+}
+
+EXPORT("api_race_driver_laps_json")
+const char *api_race_driver_laps_json(Race *race, int32_t car_id)
+{
+    JsonWriter *out = begin_result();
+    json_begin_array(out);
+    collect_driver_laps(race->lap_avl.root, car_id, out);
+    json_end_array(out);
+    return finish_result();
+}

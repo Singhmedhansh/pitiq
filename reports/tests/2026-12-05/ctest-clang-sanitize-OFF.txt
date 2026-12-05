@@ -71,7 +71,7 @@ test 4
 4: -----------------------
 4: 7 Tests 0 Failures 0 Ignored 
 4: OK
- 4/10 Test  #4: test_heaps_sort ..................   Passed    0.37 sec
+ 4/10 Test  #4: test_heaps_sort ..................   Passed    0.38 sec
 test 5
       Start  5: test_lists
 
@@ -101,22 +101,23 @@ test 6
 6: Test command: /home/claude/pitiq/build-test-clang-sanOFF/test_race
 6: Working Directory: /home/claude/pitiq/build-test-clang-sanOFF
 6: Test timeout computed to be: 10000000
-6: /home/claude/pitiq/engine/tests/test_race.c:303:test_sim1_same_seed_same_race:PASS
-6: /home/claude/pitiq/engine/tests/test_race.c:304:test_sim2_different_seeds_differ:PASS
-6: /home/claude/pitiq/engine/tests/test_race.c:305:test_sim3_sim4_standings_and_event_order:PASS
-6: /home/claude/pitiq/engine/tests/test_race.c:306:test_sim5_every_car_finishes_or_retires:PASS
-6: /home/claude/pitiq/engine/tests/test_race.c:307:test_sim6_lap_time_rises_with_tyre_age:PASS
-6: /home/claude/pitiq/engine/tests/test_race.c:308:test_sim7_no_on_track_overtakes_behind_safety_car:PASS
-6: /home/claude/pitiq/engine/tests/test_race.c:309:test_sim8_pit_stop_effects:PASS
-6: /home/claude/pitiq/engine/tests/test_race.c:310:test_sim10_repeated_create_destroy_and_allocation_failures:PASS
-6: /home/claude/pitiq/engine/tests/test_race.c:311:test_lookup_tables_and_queries:PASS
-6: /home/claude/pitiq/engine/tests/test_race.c:312:test_bad_configurations_are_refused:PASS
-6: /home/claude/pitiq/engine/tests/test_race.c:313:test_lab_demos_produce_traces:PASS
+6: /home/claude/pitiq/engine/tests/test_race.c:337:test_sim1_same_seed_same_race:PASS
+6: /home/claude/pitiq/engine/tests/test_race.c:338:test_sim2_different_seeds_differ:PASS
+6: /home/claude/pitiq/engine/tests/test_race.c:339:test_sim3_sim4_standings_and_event_order:PASS
+6: /home/claude/pitiq/engine/tests/test_race.c:340:test_sim5_every_car_finishes_or_retires:PASS
+6: /home/claude/pitiq/engine/tests/test_race.c:341:test_sim6_lap_time_rises_with_tyre_age:PASS
+6: /home/claude/pitiq/engine/tests/test_race.c:342:test_sim7_no_on_track_overtakes_behind_safety_car:PASS
+6: /home/claude/pitiq/engine/tests/test_race.c:343:test_sim8_pit_stop_effects:PASS
+6: /home/claude/pitiq/engine/tests/test_race.c:344:test_sim10_repeated_create_destroy_and_allocation_failures:PASS
+6: /home/claude/pitiq/engine/tests/test_race.c:345:test_lookup_tables_and_queries:PASS
+6: /home/claude/pitiq/engine/tests/test_race.c:346:test_pre_race_plans_obey_two_compound_rule:PASS
+6: /home/claude/pitiq/engine/tests/test_race.c:347:test_bad_configurations_are_refused:PASS
+6: /home/claude/pitiq/engine/tests/test_race.c:348:test_lab_demos_produce_traces:PASS
 6: 
 6: -----------------------
-6: 11 Tests 0 Failures 0 Ignored 
+6: 12 Tests 0 Failures 0 Ignored 
 6: OK
- 6/10 Test  #6: test_race ........................   Passed    0.29 sec
+ 6/10 Test  #6: test_race ........................   Passed    0.44 sec
 test 7
       Start  7: test_stacks_queues
 
@@ -173,7 +174,7 @@ test 9
 9: -----------------------
 9: 9 Tests 0 Failures 0 Ignored 
 9: OK
- 9/10 Test  #9: test_trees .......................   Passed    0.03 sec
+ 9/10 Test  #9: test_trees .......................   Passed    0.04 sec
 test 10
       Start 10: cli_tests
 
@@ -184,8 +185,8 @@ test 10
 10: CLI-2 invalid commands: PASS
 10: CLI-2 invalid options exit codes: PASS
 10: CLI-3 plain gcc build: PASS
-10/10 Test #10: cli_tests ........................   Passed    3.14 sec
+10/10 Test #10: cli_tests ........................   Passed    3.46 sec
 
 100% tests passed, 0 tests failed out of 10
 
-Total Test time (real) =   4.06 sec
+Total Test time (real) =   4.54 sec

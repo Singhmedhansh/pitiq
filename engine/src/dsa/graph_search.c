@@ -46,6 +46,7 @@ static void reset_result(SearchResult *result)
 
 /* Neighbour list of vertex v, whichever representation is used. Writes the
    neighbours in increasing id into `out` and returns how many. */
+/* @lab:begin graph_neighbours */
 static int32_t neighbours_list(const GraphList *graph, int32_t v, int32_t *out, OpCounters *counters)
 {
     int32_t count = 0;
@@ -69,6 +70,7 @@ static int32_t neighbours_matrix(const GraphMatrix *matrix, int32_t v, int32_t *
     }
     return count;
 }
+/* @lab:end */
 
 /* @lab:begin graph_bfs */
 static bool bfs(const GraphList *graph, const GraphMatrix *matrix, int32_t vertex_count,
