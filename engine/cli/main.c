@@ -81,7 +81,7 @@ int main(int argc, char **argv)
         return 2;
     }
     printf("PitIQ — Formula 1 race strategy simulator (native C17 build)\n");
-    printf("Simulated model with fictional teams and drivers; not real F1 data.\n");
+    printf("2026 F1 grid; simulated performance, not real race telemetry.\n");
     if (!session_start(&session)) {
         return 1;
     }
