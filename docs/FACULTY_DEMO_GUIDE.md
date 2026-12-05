@@ -66,7 +66,7 @@ Open **Performance** and press **Run all benchmarks**. Quick mode finishes in a 
 In the terminal:
 
 ```
-pitiq> race laps 20; standings; events heap; strategy VAR top 3
+pitiq> race laps 20; standings; events heap; strategy VER top 3
 ```
 
 Same engine and seed. At the same point the race state is identical to the browser's. Strategy results match when the search settings match: the CLI defaults to every lap and a 2,000,000-node budget, the Strategy Lab to every second lap and 500,000 nodes.

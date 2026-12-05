@@ -56,8 +56,8 @@ This builds and runs all tests four ways: gcc, clang, gcc with sanitizers, and c
 pitiq> help
 pitiq> race laps 10; standings          # several commands separated by ';'
 pitiq> events heap                      # the pending-event binary heap, drawn as a tree
-pitiq> pits VAR                         # a driver's pit history (singly linked list)
-pitiq> strategy VAR top 5 budget 200000 # tree search from the current race state
+pitiq> pits VER                         # a driver's pit history (singly linked list)
+pitiq> strategy VER top 5 budget 200000 # tree search from the current race state
 pitiq> inspect avl | inspect bfs 0 | inspect matrix
 pitiq> sc ; vsc ; rain ; retire CAS     # race-control demonstrations
 pitiq> bench quick                      # measured benchmarks
