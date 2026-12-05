@@ -79,8 +79,8 @@ export default function OverviewPage() {
             </div>
           )}
         </div>
-        <div className="hero-proof"><span><strong>16</strong> C implementations</span><span><strong>3</strong> circuits</span><span><strong>20</strong> drivers in the default grid</span></div>
-        <p className="hero-disclaimer">Simplified model with fictional teams and drivers. Circuit outlines are approximate.</p>
+        <div className="hero-proof"><span><strong>16</strong> C implementations</span><span><strong>3</strong> circuits</span><span><strong>22</strong> drivers · 11 teams</span></div>
+        <p className="hero-disclaimer">2026 F1 grid (December 2026). Simulated performance; circuit outlines are approximate. Not affiliated with Formula 1.</p>
       </section>
 
       <div className="page overview-body">
