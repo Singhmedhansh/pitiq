@@ -47,8 +47,9 @@ export default function OverviewPage() {
       {status === 'error' && <div className="page"><EngineError message={error} /></div>}
       <section className="hero" aria-labelledby="hero-title">
         <div className="hero-text">
-          <h1 id="hero-title" className="hero-title">PitIQ</h1>
-          <p className="hero-lede">A Formula 1 race strategy simulator built on data structures written in C: each part of the race lives in the structure that suits it, and every one of them can be opened up and watched.</p>
+          <div className="hero-kicker"><span className="hero-mark" aria-hidden/> Motorsport engineering · DSA project</div>
+          <h1 id="hero-title" className="hero-title">Race on.<br/>Think faster.<span className="sr-only"> PitIQ</span></h1>
+          <p className="hero-lede">A Formula 1 strategy simulator powered by real data structures in C. Race, make pit calls and inspect the algorithms behind every decision.</p>
           <div className="hero-actions">
             <Link className="button primary large" href="/race/">Open Race Control</Link>
             <Link className="button large" href="/lab/">Open the DSA Laboratory</Link>
@@ -60,6 +61,7 @@ export default function OverviewPage() {
           </p>
         </div>
         <div className="hero-race">
+          <div className="hero-console-head"><span><i className="live-dot"/> Live simulation</span><strong>{circuit?.name.replace(' (simplified layout)', '') ?? 'Race briefing'}</strong><span>{frame ? `Lap ${Math.min(frame.leaderLaps + 1, frame.totalLaps)}/${frame.totalLaps}` : 'Engine loading'}</span></div>
           {circuit && <CircuitMap circuit={circuit} frame={frame} config={config} selectedCar={selectedCar} onSelect={selectCar} compact title={`${circuit.name}, live simulation`} />}
           {frame && config && (
             <div className="hero-order">
@@ -77,6 +79,7 @@ export default function OverviewPage() {
             </div>
           )}
         </div>
+        <div className="hero-proof"><span><strong>16</strong> C implementations</span><span><strong>3</strong> circuits</span><span><strong>20</strong> drivers in the default grid</span></div>
         <p className="hero-disclaimer">Simplified model with fictional teams and drivers. Circuit outlines are approximate.</p>
       </section>
 

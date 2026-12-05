@@ -16,18 +16,18 @@ export default function RaceControlPage() {
     <>
       <RaceStrip />
       <div className="page race-page">
-        <h1 className="sr-only">Race Control</h1>
+        <div className="page-head race-heading"><div><h1>Race Control</h1><p>Live simulation · Timing, telemetry and pit-wall decisions</p></div><span className="tag simulated">C17 / WebAssembly</span></div>
         {status === 'error' && <EngineError message={error} />}
         {frame && circuit && config ? (
           <div className="race-layout">
             <TimingTower frame={frame} config={config} selectedCar={selectedCar} onSelect={selectCar} fastestCar={fastest} />
             <section className="panel map-panel" aria-label="Circuit map">
               <div className="panel-head">
-                <h2>{circuit.name}</h2>
-                <span className="aside">Positions from the engine clock. Click a car to select it.</span>
+                <h2>{circuit.name.replace(" (simplified layout)", "")}</h2>
+                <span className="aside">Engine positions · Select a car</span>
               </div>
               <CircuitMap circuit={circuit} frame={frame} config={config} selectedCar={selectedCar} onSelect={selectCar} />
-              <p className="note map-note">Drivers and teams are fictional; the circuit is a simplified approximate layout; all times are simulated.</p>
+              <p className="note map-note">Approximate track geometry · Fictional drivers and teams · Simulated times</p>
             </section>
             <div className="side-column">
               <Recommendation config={config} />
