@@ -183,6 +183,35 @@ static void test_dlist_swap_adjacent_every_position(void)
     dlist_destroy(&list);
 }
 
+/* Snapshots taken in the middle of a swap must still show every node once. */
+static void test_dlist_trace_snapshots_complete_mid_swap(void)
+{
+    DList list;
+    Trace trace;
+    make_drivers();
+    dlist_init(&list);
+    for (int i = 0; i < 4; i++) {
+        dlist_push_back(&list, &drivers[i]);
+    }
+    trace_init(&trace, dlist_snapshot, &list, 50);
+    list.trace = &trace;
+    dlist_swap_adjacent(&list, list.head->next, list.head->next->next);
+    TEST_ASSERT_EQUAL_INT32(4, trace.count);
+    for (int32_t s = 0; s < trace.count; s++) {
+        const char *json = trace.steps[s].state_json;
+        TEST_ASSERT_NOT_NULL(json);
+        const char *codes[] = {"AAA", "BBB", "CCC", "DDD"};
+        for (int c = 0; c < 4; c++) {
+            const char *first = strstr(json, codes[c]);
+            TEST_ASSERT_NOT_NULL_MESSAGE(first, "a node is missing from a mid-swap snapshot");
+            TEST_ASSERT_NULL_MESSAGE(strstr(first + 3, codes[c]), "a node appears twice");
+        }
+    }
+    list.trace = NULL;
+    trace_destroy(&trace);
+    dlist_destroy(&list);
+}
+
 static void test_dlist_random_swaps_match_array_reference(void)
 {
     DList list;
@@ -303,6 +332,7 @@ int main(void)
     RUN_TEST(test_slist_repeated_reset);
     RUN_TEST(test_dlist_insert_unlink_find);
     RUN_TEST(test_dlist_swap_adjacent_every_position);
+    RUN_TEST(test_dlist_trace_snapshots_complete_mid_swap);
     RUN_TEST(test_dlist_random_swaps_match_array_reference);
     RUN_TEST(test_dlist_allocation_failure);
     RUN_TEST(test_clist_ring_properties);

@@ -12,11 +12,33 @@ Recovery file: if context is lost, read this file, then the Phase 0 documents, t
 | Phase | Status | Evidence |
 |---|---|---|
 | 0 | Done (rev 2) | spikes/c17-toolchain/results/ |
-| 1 | In progress | |
-| 2–9 | Not started | |
+| 1 | Done | reports/tests/2026-12-05/ (68 Unity cases + CLI tests; gcc+clang, ASan+UBSan) |
+| 2 | Done | race engine, 3 circuits, CLI, WASM build (266 KB), native-vs-WASM 120/120 identical |
+| 3 | Done | strategy search: STR-1..6 incl. independent brute force; undo/redo editor |
+| 4–9 | Not started | |
 
 ## Unresolved issues
-- none yet
+- none open
+
+## Defects found and fixed
+- JSON snapshot of the doubly linked list taken mid-swap looped forever (pointer cycle during rewiring) -> snapshot now collects nodes from head/tail/active nodes without revisiting; regression test added.
+- AVL rotation trace steps were recorded before the parent link was updated (subtree briefly unreachable) -> rotations are traced after re-attachment; regression test added.
+- Strategy display tree could omit the best strategy (display limit) -> paths of kept strategies are always recorded.
+- Clang -Wsign-conversion on enum assignment (wasm build) -> explicit cast.
 
 ## Next actions
-- Phase 1: engine/core, engine/dsa, engine/adt, Unity tests, sanitizers
+- Phase 4: Next.js app shell (web/), tokens, fonts, two workers (sim + strategy), service worker skeleton
+
+## How to resume
+- Engine: `cmake -S engine -B build && cmake --build build && (cd build && ctest)`; all configs: `scripts/run-engine-tests.sh`
+- WASM: `scripts/build-wasm.sh` (toolchain at /home/claude/toolchain); equivalence: `node scripts/equivalence.mjs`
+- CLI demo: `build/pitiq --seed 2026 "race laps 10; standings"`
+
+## Documentation updates to apply in Phase 9
+- SIMULATION_MODEL §3: overtaking difficulty tuned after first full-race runs: Monza 0.3 s, Silverstone 0.6 s, Monaco 2.2 s (was 0.2/0.4/1.4) — Monaco produced ~80 on-track passes per race with 1.4 s.
+- SIMULATION_MODEL §3: only the passing car pays a time cost (100 ms); the passed car's already-scheduled event is not moved.
+- SIMULATION_MODEL §5: under a safety car, cars far behind drive at racing pace until 0.8 s behind the car ahead (field compression); the queue leader runs at 160 % lap time.
+- SIMULATION_MODEL §7: wet-contact retirement modelled as +0.2 %/lap for cars that have attempted an overtake.
+- Pit stop decisions: each car plans with the strategy engine at the start (70 % best, 20 % 2nd, 10 % 3rd plan for variety) and re-plans on SC/VSC/weather.
+- ARCHITECTURE: benchmarks live in engine/src/bench (shared by CLI and WASM).
+- clang sanitizer runtime needed `apt-get install libclang-rt-18-dev`.

@@ -14,6 +14,8 @@ void dlist_init(DList *list)
     list->next_id = 0;
     counters_reset(&list->counters);
     list->trace = NULL;
+    list->active[0] = NULL;
+    list->active[1] = NULL;
 }
 
 void dlist_destroy(DList *list)
@@ -85,6 +87,7 @@ DListNode *dlist_push_back(DList *list, struct Driver *driver)
 /* @lab:begin dlist_unlink */
 void dlist_unlink(DList *list, DListNode *node)
 {
+    list->active[0] = node;                  /* (only for the visualiser) */
     trace_step(list->trace, __FILE__, __LINE__, "Remove this node (e.g. a retired car)", node->id, -1);
     if (node->prev != NULL) {
         node->prev->next = node->next;       /* predecessor skips over the node */
@@ -99,6 +102,7 @@ void dlist_unlink(DList *list, DListNode *node)
     list->counters.pointer_writes += 2;
     trace_step(list->trace, __FILE__, __LINE__, "Neighbours now point at each other", node->prev == NULL ? -1 : node->prev->id,
                node->next == NULL ? -1 : node->next->id);
+    list->active[0] = NULL;
     pitiq_free(node);
     list->counters.frees++;
     list->size--;
@@ -112,6 +116,8 @@ void dlist_swap_adjacent(DList *list, DListNode *front, DListNode *back)
        After:   before <-> back <-> front <-> after   */
     DListNode *before = front->prev;
     DListNode *after = back->next;
+    list->active[0] = front;                 /* (only for the visualiser) */
+    list->active[1] = back;
     trace_step(list->trace, __FILE__, __LINE__, "Overtake: the car behind passes the car in front", back->id, front->id);
 
     if (before != NULL) {
@@ -136,6 +142,8 @@ void dlist_swap_adjacent(DList *list, DListNode *front, DListNode *back)
     }
     list->counters.pointer_writes += 2;
     trace_step(list->trace, __FILE__, __LINE__, "front->next = after; after->prev = front", front->id, -1);
+    list->active[0] = NULL;
+    list->active[1] = NULL;
 }
 /* @lab:end */
 
@@ -192,8 +200,35 @@ bool dlist_check(const DList *list)
     return backward == list->size;
 }
 
+/* Collects every node reachable from head, tail or the nodes being rewired,
+   following prev and next. Works even in the middle of a swap, when the
+   pointers briefly form a loop, and never visits a node twice. */
+#define SNAPSHOT_LIMIT 64
+static int32_t collect_nodes(const DList *list, const DListNode **found)
+{
+    int32_t count = 0;
+    const DListNode *roots[4] = {list->head, list->active[0], list->active[1], list->tail};
+    for (int32_t r = 0; r < 4; r++) {
+        const DListNode *node = roots[r];
+        while (node != NULL && count < SNAPSHOT_LIMIT) {
+            bool seen = false;
+            for (int32_t i = 0; i < count; i++) {
+                seen = seen || found[i] == node;
+            }
+            if (seen) {
+                break;
+            }
+            found[count++] = node;
+            node = r == 3 ? node->prev : node->next;  /* forward from head/active, backward from tail */
+        }
+    }
+    return count;
+}
+
 void dlist_to_json(const DList *list, JsonWriter *out)
 {
+    const DListNode *found[SNAPSHOT_LIMIT];
+    int32_t count = collect_nodes(list, found);
     json_begin_object(out);
     json_key_string(out, "kind", "dlist");
     json_key_int(out, "size", list->size);
@@ -201,7 +236,8 @@ void dlist_to_json(const DList *list, JsonWriter *out)
     json_key_int(out, "tail", list->tail == NULL ? -1 : list->tail->id);
     json_key(out, "nodes");
     json_begin_array(out);
-    for (const DListNode *node = list->head; node != NULL; node = node->next) {
+    for (int32_t i = 0; i < count; i++) {
+        const DListNode *node = found[i];
         json_begin_object(out);
         json_key_int(out, "id", node->id);
         json_key_int(out, "prev", node->prev == NULL ? -1 : node->prev->id);

@@ -193,7 +193,8 @@ void slist_to_json(const SList *list, JsonWriter *out)
     json_key_int(out, "tail", list->tail == NULL ? -1 : list->tail->id);
     json_key(out, "nodes");
     json_begin_array(out);
-    for (const SListNode *node = list->head; node != NULL; node = node->next) {
+    int32_t emitted = 0;
+    for (const SListNode *node = list->head; node != NULL && emitted <= list->size; node = node->next, emitted++) {
         json_begin_object(out);
         json_key_int(out, "id", node->id);
         json_key_int(out, "next", node->next == NULL ? -1 : node->next->id);

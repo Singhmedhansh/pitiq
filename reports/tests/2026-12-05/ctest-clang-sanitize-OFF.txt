@@ -8,7 +8,7 @@ Added 0 tests to meet fixture requirements
 Checking test dependency graph...
 Checking test dependency graph end
 test 1
-    Start 1: test_core
+      Start  1: test_core
 
 1: Test command: /home/claude/pitiq/build-test-clang-sanOFF/test_core
 1: Working Directory: /home/claude/pitiq/build-test-clang-sanOFF
@@ -23,99 +23,169 @@ test 1
 1: -----------------------
 1: 6 Tests 0 Failures 0 Ignored 
 1: OK
-1/6 Test #1: test_core ........................   Passed    0.00 sec
+ 1/10 Test  #1: test_core ........................   Passed    0.00 sec
 test 2
-    Start 2: test_graph_hash
+      Start  2: test_editor
 
-2: Test command: /home/claude/pitiq/build-test-clang-sanOFF/test_graph_hash
+2: Test command: /home/claude/pitiq/build-test-clang-sanOFF/test_editor
 2: Working Directory: /home/claude/pitiq/build-test-clang-sanOFF
 2: Test timeout computed to be: 10000000
-2: /home/claude/pitiq/engine/tests/test_graph_hash.c:235:test_graph_list_and_matrix_agree:PASS
-2: /home/claude/pitiq/engine/tests/test_graph_hash.c:236:test_bfs_dfs_orders_both_representations:PASS
-2: /home/claude/pitiq/engine/tests/test_graph_hash.c:237:test_graph_allocation_failures:PASS
-2: /home/claude/pitiq/engine/tests/test_graph_hash.c:238:test_chained_hash_rehash_and_forced_collisions:PASS
-2: /home/claude/pitiq/engine/tests/test_graph_hash.c:239:test_open_hash_probing_tombstones_and_resize:PASS
+2: /home/claude/pitiq/engine/tests/test_editor.c:75:test_undo_redo_sequence:PASS
+2: /home/claude/pitiq/engine/tests/test_editor.c:76:test_undo_capacity_drops_oldest:PASS
+2: /home/claude/pitiq/engine/tests/test_editor.c:77:test_undo_with_allocation_failure_changes_nothing:PASS
 2: 
 2: -----------------------
-2: 5 Tests 0 Failures 0 Ignored 
+2: 3 Tests 0 Failures 0 Ignored 
 2: OK
-2/6 Test #2: test_graph_hash ..................   Passed    0.01 sec
+ 2/10 Test  #2: test_editor ......................   Passed    0.00 sec
 test 3
-    Start 3: test_heaps_sort
+      Start  3: test_graph_hash
 
-3: Test command: /home/claude/pitiq/build-test-clang-sanOFF/test_heaps_sort
+3: Test command: /home/claude/pitiq/build-test-clang-sanOFF/test_graph_hash
 3: Working Directory: /home/claude/pitiq/build-test-clang-sanOFF
 3: Test timeout computed to be: 10000000
-3: /home/claude/pitiq/engine/tests/test_heaps_sort.c:264:test_min_heap_random_ops_keep_invariant_and_match_reference:PASS
-3: /home/claude/pitiq/engine/tests/test_heaps_sort.c:265:test_max_heap_and_build_heap:PASS
-3: /home/claude/pitiq/engine/tests/test_heaps_sort.c:266:test_heap_growth_failure_and_capacity_limit:PASS
-3: /home/claude/pitiq/engine/tests/test_heaps_sort.c:267:test_bounded_max_heap_top_k_matches_sorted_reference:PASS
-3: /home/claude/pitiq/engine/tests/test_heaps_sort.c:268:test_priority_queue_tie_breaking_all_720_orders:PASS
-3: /home/claude/pitiq/engine/tests/test_heaps_sort.c:269:test_priority_queue_same_key_fifo_by_sequence:PASS
-3: /home/claude/pitiq/engine/tests/test_heaps_sort.c:270:test_heap_sort_and_bubble_sort_match_reference:PASS
+3: /home/claude/pitiq/engine/tests/test_graph_hash.c:235:test_graph_list_and_matrix_agree:PASS
+3: /home/claude/pitiq/engine/tests/test_graph_hash.c:236:test_bfs_dfs_orders_both_representations:PASS
+3: /home/claude/pitiq/engine/tests/test_graph_hash.c:237:test_graph_allocation_failures:PASS
+3: /home/claude/pitiq/engine/tests/test_graph_hash.c:238:test_chained_hash_rehash_and_forced_collisions:PASS
+3: /home/claude/pitiq/engine/tests/test_graph_hash.c:239:test_open_hash_probing_tombstones_and_resize:PASS
 3: 
 3: -----------------------
-3: 7 Tests 0 Failures 0 Ignored 
+3: 5 Tests 0 Failures 0 Ignored 
 3: OK
-3/6 Test #3: test_heaps_sort ..................   Passed    0.40 sec
+ 3/10 Test  #3: test_graph_hash ..................   Passed    0.01 sec
 test 4
-    Start 4: test_lists
+      Start  4: test_heaps_sort
 
-4: Test command: /home/claude/pitiq/build-test-clang-sanOFF/test_lists
+4: Test command: /home/claude/pitiq/build-test-clang-sanOFF/test_heaps_sort
 4: Working Directory: /home/claude/pitiq/build-test-clang-sanOFF
 4: Test timeout computed to be: 10000000
-4: /home/claude/pitiq/engine/tests/test_lists.c:299:test_slist_empty_and_invalid:PASS
-4: /home/claude/pitiq/engine/tests/test_lists.c:300:test_slist_insert_positions_and_delete_cases:PASS
-4: /home/claude/pitiq/engine/tests/test_lists.c:301:test_slist_allocation_failure_leaves_list_unchanged:PASS
-4: /home/claude/pitiq/engine/tests/test_lists.c:302:test_slist_counters_and_trace:PASS
-4: /home/claude/pitiq/engine/tests/test_lists.c:303:test_slist_repeated_reset:PASS
-4: /home/claude/pitiq/engine/tests/test_lists.c:304:test_dlist_insert_unlink_find:PASS
-4: /home/claude/pitiq/engine/tests/test_lists.c:305:test_dlist_swap_adjacent_every_position:PASS
-4: /home/claude/pitiq/engine/tests/test_lists.c:306:test_dlist_random_swaps_match_array_reference:PASS
-4: /home/claude/pitiq/engine/tests/test_lists.c:307:test_dlist_allocation_failure:PASS
-4: /home/claude/pitiq/engine/tests/test_lists.c:308:test_clist_ring_properties:PASS
-4: /home/claude/pitiq/engine/tests/test_lists.c:309:test_clist_allocation_failure_and_reset:PASS
+4: /home/claude/pitiq/engine/tests/test_heaps_sort.c:264:test_min_heap_random_ops_keep_invariant_and_match_reference:PASS
+4: /home/claude/pitiq/engine/tests/test_heaps_sort.c:265:test_max_heap_and_build_heap:PASS
+4: /home/claude/pitiq/engine/tests/test_heaps_sort.c:266:test_heap_growth_failure_and_capacity_limit:PASS
+4: /home/claude/pitiq/engine/tests/test_heaps_sort.c:267:test_bounded_max_heap_top_k_matches_sorted_reference:PASS
+4: /home/claude/pitiq/engine/tests/test_heaps_sort.c:268:test_priority_queue_tie_breaking_all_720_orders:PASS
+4: /home/claude/pitiq/engine/tests/test_heaps_sort.c:269:test_priority_queue_same_key_fifo_by_sequence:PASS
+4: /home/claude/pitiq/engine/tests/test_heaps_sort.c:270:test_heap_sort_and_bubble_sort_match_reference:PASS
 4: 
 4: -----------------------
-4: 11 Tests 0 Failures 0 Ignored 
+4: 7 Tests 0 Failures 0 Ignored 
 4: OK
-4/6 Test #4: test_lists .......................   Passed    0.00 sec
+ 4/10 Test  #4: test_heaps_sort ..................   Passed    0.37 sec
 test 5
-    Start 5: test_stacks_queues
+      Start  5: test_lists
 
-5: Test command: /home/claude/pitiq/build-test-clang-sanOFF/test_stacks_queues
+5: Test command: /home/claude/pitiq/build-test-clang-sanOFF/test_lists
 5: Working Directory: /home/claude/pitiq/build-test-clang-sanOFF
 5: Test timeout computed to be: 10000000
-5: /home/claude/pitiq/engine/tests/test_stacks_queues.c:161:test_array_stack_lifo_overflow_underflow:PASS
-5: /home/claude/pitiq/engine/tests/test_stacks_queues.c:162:test_linked_stack_lifo_and_allocation_failure:PASS
-5: /home/claude/pitiq/engine/tests/test_stacks_queues.c:163:test_simple_queue_fifo_and_false_full:PASS
-5: /home/claude/pitiq/engine/tests/test_stacks_queues.c:164:test_circular_queue_wraps_and_modes:PASS
-5: /home/claude/pitiq/engine/tests/test_stacks_queues.c:165:test_queue_random_operations_match_reference:PASS
+5: /home/claude/pitiq/engine/tests/test_lists.c:328:test_slist_empty_and_invalid:PASS
+5: /home/claude/pitiq/engine/tests/test_lists.c:329:test_slist_insert_positions_and_delete_cases:PASS
+5: /home/claude/pitiq/engine/tests/test_lists.c:330:test_slist_allocation_failure_leaves_list_unchanged:PASS
+5: /home/claude/pitiq/engine/tests/test_lists.c:331:test_slist_counters_and_trace:PASS
+5: /home/claude/pitiq/engine/tests/test_lists.c:332:test_slist_repeated_reset:PASS
+5: /home/claude/pitiq/engine/tests/test_lists.c:333:test_dlist_insert_unlink_find:PASS
+5: /home/claude/pitiq/engine/tests/test_lists.c:334:test_dlist_swap_adjacent_every_position:PASS
+5: /home/claude/pitiq/engine/tests/test_lists.c:335:test_dlist_trace_snapshots_complete_mid_swap:PASS
+5: /home/claude/pitiq/engine/tests/test_lists.c:336:test_dlist_random_swaps_match_array_reference:PASS
+5: /home/claude/pitiq/engine/tests/test_lists.c:337:test_dlist_allocation_failure:PASS
+5: /home/claude/pitiq/engine/tests/test_lists.c:338:test_clist_ring_properties:PASS
+5: /home/claude/pitiq/engine/tests/test_lists.c:339:test_clist_allocation_failure_and_reset:PASS
 5: 
 5: -----------------------
-5: 5 Tests 0 Failures 0 Ignored 
+5: 12 Tests 0 Failures 0 Ignored 
 5: OK
-5/6 Test #5: test_stacks_queues ...............   Passed    0.00 sec
+ 5/10 Test  #5: test_lists .......................   Passed    0.00 sec
 test 6
-    Start 6: test_trees
+      Start  6: test_race
 
-6: Test command: /home/claude/pitiq/build-test-clang-sanOFF/test_trees
+6: Test command: /home/claude/pitiq/build-test-clang-sanOFF/test_race
 6: Working Directory: /home/claude/pitiq/build-test-clang-sanOFF
 6: Test timeout computed to be: 10000000
-6: /home/claude/pitiq/engine/tests/test_trees.c:260:test_traversals_on_hand_drawn_bst:PASS
-6: /home/claude/pitiq/engine/tests/test_trees.c:261:test_bst_insert_search_delete_three_cases:PASS
-6: /home/claude/pitiq/engine/tests/test_trees.c:262:test_bst_degenerates_on_sorted_input:PASS
-6: /home/claude/pitiq/engine/tests/test_trees.c:263:test_bst_allocation_failure:PASS
-6: /home/claude/pitiq/engine/tests/test_trees.c:264:test_avl_each_rotation_case:PASS
-6: /home/claude/pitiq/engine/tests/test_trees.c:265:test_avl_random_ops_match_sorted_array_reference:PASS
-6: /home/claude/pitiq/engine/tests/test_trees.c:266:test_avl_sorted_input_stays_logarithmic:PASS
-6: /home/claude/pitiq/engine/tests/test_trees.c:267:test_nary_tree_links_traversals_and_subtree_delete:PASS
+6: /home/claude/pitiq/engine/tests/test_race.c:303:test_sim1_same_seed_same_race:PASS
+6: /home/claude/pitiq/engine/tests/test_race.c:304:test_sim2_different_seeds_differ:PASS
+6: /home/claude/pitiq/engine/tests/test_race.c:305:test_sim3_sim4_standings_and_event_order:PASS
+6: /home/claude/pitiq/engine/tests/test_race.c:306:test_sim5_every_car_finishes_or_retires:PASS
+6: /home/claude/pitiq/engine/tests/test_race.c:307:test_sim6_lap_time_rises_with_tyre_age:PASS
+6: /home/claude/pitiq/engine/tests/test_race.c:308:test_sim7_no_on_track_overtakes_behind_safety_car:PASS
+6: /home/claude/pitiq/engine/tests/test_race.c:309:test_sim8_pit_stop_effects:PASS
+6: /home/claude/pitiq/engine/tests/test_race.c:310:test_sim10_repeated_create_destroy_and_allocation_failures:PASS
+6: /home/claude/pitiq/engine/tests/test_race.c:311:test_lookup_tables_and_queries:PASS
+6: /home/claude/pitiq/engine/tests/test_race.c:312:test_bad_configurations_are_refused:PASS
+6: /home/claude/pitiq/engine/tests/test_race.c:313:test_lab_demos_produce_traces:PASS
 6: 
 6: -----------------------
-6: 8 Tests 0 Failures 0 Ignored 
+6: 11 Tests 0 Failures 0 Ignored 
 6: OK
-6/6 Test #6: test_trees .......................   Passed    0.03 sec
+ 6/10 Test  #6: test_race ........................   Passed    0.29 sec
+test 7
+      Start  7: test_stacks_queues
 
-100% tests passed, 0 tests failed out of 6
+7: Test command: /home/claude/pitiq/build-test-clang-sanOFF/test_stacks_queues
+7: Working Directory: /home/claude/pitiq/build-test-clang-sanOFF
+7: Test timeout computed to be: 10000000
+7: /home/claude/pitiq/engine/tests/test_stacks_queues.c:161:test_array_stack_lifo_overflow_underflow:PASS
+7: /home/claude/pitiq/engine/tests/test_stacks_queues.c:162:test_linked_stack_lifo_and_allocation_failure:PASS
+7: /home/claude/pitiq/engine/tests/test_stacks_queues.c:163:test_simple_queue_fifo_and_false_full:PASS
+7: /home/claude/pitiq/engine/tests/test_stacks_queues.c:164:test_circular_queue_wraps_and_modes:PASS
+7: /home/claude/pitiq/engine/tests/test_stacks_queues.c:165:test_queue_random_operations_match_reference:PASS
+7: 
+7: -----------------------
+7: 5 Tests 0 Failures 0 Ignored 
+7: OK
+ 7/10 Test  #7: test_stacks_queues ...............   Passed    0.00 sec
+test 8
+      Start  8: test_strategy
 
-Total Test time (real) =   0.44 sec
+8: Test command: /home/claude/pitiq/build-test-clang-sanOFF/test_strategy
+8: Working Directory: /home/claude/pitiq/build-test-clang-sanOFF
+8: Test timeout computed to be: 10000000
+8: /home/claude/pitiq/engine/tests/test_strategy.c:294:test_prefix_sum_evaluation_equals_lap_by_lap_sum:PASS
+8: /home/claude/pitiq/engine/tests/test_strategy.c:295:test_str1_every_result_obeys_rules_and_matches_evaluation:PASS
+8: /home/claude/pitiq/engine/tests/test_strategy.c:296:test_str2_small_races_match_independent_brute_force:PASS
+8: /home/claude/pitiq/engine/tests/test_strategy.c:297:test_str3_bound_keeps_top_k_and_generates_fewer_nodes:PASS
+8: /home/claude/pitiq/engine/tests/test_strategy.c:298:test_str4_budget_limit_is_respected_and_labelled:PASS
+8: /home/claude/pitiq/engine/tests/test_strategy.c:299:test_str5_node_accounting_adds_up:PASS
+8: /home/claude/pitiq/engine/tests/test_strategy.c:300:test_str6_batched_search_equals_single_run:PASS
+8: /home/claude/pitiq/engine/tests/test_strategy.c:301:test_safety_car_discount_makes_an_immediate_stop_attractive:PASS
+8: /home/claude/pitiq/engine/tests/test_strategy.c:302:test_display_tree_and_json:PASS
+8: /home/claude/pitiq/engine/tests/test_strategy.c:303:test_invalid_inputs_are_refused:PASS
+8: 
+8: -----------------------
+8: 10 Tests 0 Failures 0 Ignored 
+8: OK
+ 8/10 Test  #8: test_strategy ....................   Passed    0.20 sec
+test 9
+      Start  9: test_trees
+
+9: Test command: /home/claude/pitiq/build-test-clang-sanOFF/test_trees
+9: Working Directory: /home/claude/pitiq/build-test-clang-sanOFF
+9: Test timeout computed to be: 10000000
+9: /home/claude/pitiq/engine/tests/test_trees.c:286:test_traversals_on_hand_drawn_bst:PASS
+9: /home/claude/pitiq/engine/tests/test_trees.c:287:test_bst_insert_search_delete_three_cases:PASS
+9: /home/claude/pitiq/engine/tests/test_trees.c:288:test_bst_degenerates_on_sorted_input:PASS
+9: /home/claude/pitiq/engine/tests/test_trees.c:289:test_bst_allocation_failure:PASS
+9: /home/claude/pitiq/engine/tests/test_trees.c:290:test_avl_each_rotation_case:PASS
+9: /home/claude/pitiq/engine/tests/test_trees.c:291:test_avl_trace_snapshots_are_whole_trees:PASS
+9: /home/claude/pitiq/engine/tests/test_trees.c:292:test_avl_random_ops_match_sorted_array_reference:PASS
+9: /home/claude/pitiq/engine/tests/test_trees.c:293:test_avl_sorted_input_stays_logarithmic:PASS
+9: /home/claude/pitiq/engine/tests/test_trees.c:294:test_nary_tree_links_traversals_and_subtree_delete:PASS
+9: 
+9: -----------------------
+9: 9 Tests 0 Failures 0 Ignored 
+9: OK
+ 9/10 Test  #9: test_trees .......................   Passed    0.03 sec
+test 10
+      Start 10: cli_tests
+
+10: Test command: /usr/bin/sh "/home/claude/pitiq/engine/tests/cli/run_cli_tests.sh" "/home/claude/pitiq/build-test-clang-sanOFF/pitiq" "/home/claude/pitiq/engine"
+10: Working Directory: /home/claude/pitiq/build-test-clang-sanOFF
+10: Test timeout computed to be: 10000000
+10: CLI-1 golden session: PASS
+10: CLI-2 invalid commands: PASS
+10: CLI-2 invalid options exit codes: PASS
+10: CLI-3 plain gcc build: PASS
+10/10 Test #10: cli_tests ........................   Passed    3.14 sec
+
+100% tests passed, 0 tests failed out of 10
+
+Total Test time (real) =   4.06 sec

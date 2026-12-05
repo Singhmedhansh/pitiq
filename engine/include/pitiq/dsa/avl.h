@@ -43,6 +43,9 @@ typedef struct Avl {
     int32_t    rotations_rl;
     OpCounters counters;
     Trace     *trace;
+    const char *pending_rotation;  /* set by a rotation, traced once the subtree is re-attached */
+    int32_t     pending_a;
+    int32_t     pending_b;
 } Avl;
 
 void     avl_init(Avl *tree);

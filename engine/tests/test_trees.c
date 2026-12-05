@@ -151,6 +151,32 @@ static void test_avl_each_rotation_case(void)
     avl_destroy(&tree);
 }
 
+/* Every AVL trace snapshot is a whole tree: node count never drops below the size before the insert. */
+static void test_avl_trace_snapshots_are_whole_trees(void)
+{
+    Avl tree;
+    Trace trace;
+    avl_init(&tree);
+    trace_init(&trace, avl_snapshot, &tree, 500);
+    tree.trace = &trace;
+    const int64_t keys[] = {30, 20, 10, 40, 50, 25, 27, 5, 7};
+    for (int32_t i = 0; i < 9; i++) {
+        int32_t before = trace.count;
+        avl_insert(&tree, lap(keys[i]));
+        for (int32_t s = before; s < trace.count; s++) {
+            int32_t nodes = 0;
+            for (const char *p = trace.steps[s].state_json; (p = strstr(p, "\"lapUs\"")) != NULL; p++) {
+                nodes++;
+            }
+            TEST_ASSERT_TRUE_MESSAGE(nodes >= i, "a rotation snapshot lost part of the tree");
+        }
+    }
+    TEST_ASSERT_TRUE(tree.rotations_ll + tree.rotations_rr + tree.rotations_lr + tree.rotations_rl >= 3);
+    tree.trace = NULL;
+    trace_destroy(&trace);
+    avl_destroy(&tree);
+}
+
 static void test_avl_random_ops_match_sorted_array_reference(void)
 {
     Avl tree;
@@ -262,6 +288,7 @@ int main(void)
     RUN_TEST(test_bst_degenerates_on_sorted_input);
     RUN_TEST(test_bst_allocation_failure);
     RUN_TEST(test_avl_each_rotation_case);
+    RUN_TEST(test_avl_trace_snapshots_are_whole_trees);
     RUN_TEST(test_avl_random_ops_match_sorted_array_reference);
     RUN_TEST(test_avl_sorted_input_stays_logarithmic);
     RUN_TEST(test_nary_tree_links_traversals_and_subtree_delete);

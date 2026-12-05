@@ -1,61 +1,54 @@
-[  1%] Building C object CMakeFiles/pitiq_core.dir/src/adt/lap_record.c.o
+[  2%] Built target unity
 [  3%] Building C object CMakeFiles/pitiq_core.dir/src/adt/driver.c.o
-[  5%] Building C object CMakeFiles/unity.dir/tests/vendor/unity/unity.c.o
-[  7%] Building C object CMakeFiles/pitiq_core.dir/src/adt/pit_stop.c.o
-[  9%] Building C object CMakeFiles/pitiq_core.dir/src/adt/race_event.c.o
-[ 11%] Building C object CMakeFiles/pitiq_core.dir/src/adt/strategy_plan.c.o
-[ 13%] Building C object CMakeFiles/pitiq_core.dir/src/adt/tyre.c.o
-[ 15%] Building C object CMakeFiles/pitiq_core.dir/src/core/counters.c.o
-[ 16%] Building C object CMakeFiles/pitiq_core.dir/src/core/fixed_pool.c.o
-[ 18%] Building C object CMakeFiles/pitiq_core.dir/src/core/json_writer.c.o
-[ 20%] Building C object CMakeFiles/pitiq_core.dir/src/core/memory.c.o
-[ 22%] Linking C static library libunity.a
-[ 24%] Building C object CMakeFiles/pitiq_core.dir/src/core/pcg32.c.o
-[ 26%] Building C object CMakeFiles/pitiq_core.dir/src/core/trace.c.o
-[ 26%] Built target unity
-[ 28%] Building C object CMakeFiles/pitiq_core.dir/src/dsa/array_stack.c.o
-[ 30%] Building C object CMakeFiles/pitiq_core.dir/src/dsa/avl.c.o
-[ 32%] Building C object CMakeFiles/pitiq_core.dir/src/dsa/binary_heap.c.o
-[ 33%] Building C object CMakeFiles/pitiq_core.dir/src/dsa/bst.c.o
-[ 35%] Building C object CMakeFiles/pitiq_core.dir/src/dsa/circular_queue.c.o
-[ 37%] Building C object CMakeFiles/pitiq_core.dir/src/dsa/clist.c.o
-[ 39%] Building C object CMakeFiles/pitiq_core.dir/src/dsa/dlist.c.o
-[ 41%] Building C object CMakeFiles/pitiq_core.dir/src/dsa/graph_list.c.o
-[ 43%] Building C object CMakeFiles/pitiq_core.dir/src/dsa/graph_matrix.c.o
-[ 45%] Building C object CMakeFiles/pitiq_core.dir/src/dsa/graph_search.c.o
-[ 47%] Building C object CMakeFiles/pitiq_core.dir/src/dsa/hash_chaining.c.o
-[ 49%] Building C object CMakeFiles/pitiq_core.dir/src/dsa/items.c.o
-[ 50%] Building C object CMakeFiles/pitiq_core.dir/src/dsa/hash_open.c.o
-[ 52%] Building C object CMakeFiles/pitiq_core.dir/src/dsa/linked_stack.c.o
-[ 54%] Building C object CMakeFiles/pitiq_core.dir/src/dsa/nary_tree.c.o
-[ 56%] Building C object CMakeFiles/pitiq_core.dir/src/dsa/priority_queue.c.o
-[ 58%] Building C object CMakeFiles/pitiq_core.dir/src/dsa/simple_queue.c.o
-[ 60%] Building C object CMakeFiles/pitiq_core.dir/src/dsa/slist.c.o
-[ 62%] Building C object CMakeFiles/pitiq_core.dir/src/dsa/sort.c.o
-[ 64%] Building C object CMakeFiles/pitiq_core.dir/src/dsa/traversal.c.o
-[ 66%] Linking C static library libpitiq_core.a
-[ 66%] Built target pitiq_core
-[ 67%] Building C object CMakeFiles/test_core.dir/tests/test_core.c.o
-[ 69%] Building C object CMakeFiles/test_heaps_sort.dir/tests/test_heaps_sort.c.o
-[ 71%] Building C object CMakeFiles/test_lists.dir/tests/test_lists.c.o
-[ 73%] Building C object CMakeFiles/test_graph_hash.dir/tests/test_graph_hash.c.o
-[ 75%] Building C object CMakeFiles/test_core.dir/tests/test_support.c.o
-[ 77%] Linking C executable test_core
-[ 79%] Building C object CMakeFiles/test_graph_hash.dir/tests/test_support.c.o
-[ 81%] Linking C executable test_graph_hash
-[ 83%] Building C object CMakeFiles/test_lists.dir/tests/test_support.c.o
-[ 83%] Built target test_core
-[ 84%] Building C object CMakeFiles/test_stacks_queues.dir/tests/test_stacks_queues.c.o
-[ 86%] Linking C executable test_lists
-[ 86%] Built target test_graph_hash
-[ 88%] Building C object CMakeFiles/test_heaps_sort.dir/tests/test_support.c.o
-[ 90%] Building C object CMakeFiles/test_trees.dir/tests/test_trees.c.o
-[ 92%] Linking C executable test_heaps_sort
-[ 92%] Built target test_lists
-[ 94%] Building C object CMakeFiles/test_trees.dir/tests/test_support.c.o
-[ 94%] Built target test_heaps_sort
-[ 96%] Building C object CMakeFiles/test_stacks_queues.dir/tests/test_support.c.o
-[ 98%] Linking C executable test_stacks_queues
-[ 98%] Built target test_stacks_queues
-[100%] Linking C executable test_trees
+[  5%] Building C object CMakeFiles/pitiq_core.dir/src/bench/benchmarks.c.o
+[  6%] Building C object CMakeFiles/pitiq_core.dir/src/core/clock.c.o
+[  7%] Building C object CMakeFiles/pitiq_core.dir/src/dsa/avl.c.o
+[  9%] Building C object CMakeFiles/pitiq_core.dir/src/dsa/dlist.c.o
+[ 10%] Building C object CMakeFiles/pitiq_core.dir/src/dsa/hash_chaining.c.o
+[ 11%] Building C object CMakeFiles/pitiq_core.dir/src/dsa/hash_open.c.o
+[ 12%] Building C object CMakeFiles/pitiq_core.dir/src/dsa/linked_stack.c.o
+[ 14%] Building C object CMakeFiles/pitiq_core.dir/src/dsa/slist.c.o
+[ 15%] Building C object CMakeFiles/pitiq_core.dir/src/dsa/traversal.c.o
+[ 16%] Building C object CMakeFiles/pitiq_core.dir/src/model/lap_time_model.c.o
+[ 18%] Building C object CMakeFiles/pitiq_core.dir/src/model/lookup_tables.c.o
+[ 19%] Building C object CMakeFiles/pitiq_core.dir/src/model/tyre_model.c.o
+[ 20%] Building C object CMakeFiles/pitiq_core.dir/src/model/weather_model.c.o
+[ 22%] Building C object CMakeFiles/pitiq_core.dir/src/sim/lab_demos.c.o
+[ 23%] Building C object CMakeFiles/pitiq_core.dir/src/sim/circuit.c.o
+[ 24%] Building C object CMakeFiles/pitiq_core.dir/src/sim/race_engine.c.o
+[ 25%] Building C object CMakeFiles/pitiq_core.dir/src/strategy/strategy_editor.c.o
+[ 27%] Building C object CMakeFiles/pitiq_core.dir/src/strategy/strategy_search.c.o
+[ 28%] Linking C static library libpitiq_core.a
+[ 59%] Built target pitiq_core
+[ 62%] Linking C executable test_core
+[ 61%] Building C object CMakeFiles/pitiq.dir/cli/commands.c.o
+[ 64%] Building C object CMakeFiles/test_graph_hash.dir/tests/test_graph_hash.c.o
+[ 63%] Building C object CMakeFiles/test_editor.dir/tests/test_editor.c.o
+[ 67%] Built target test_core
+[ 68%] Building C object CMakeFiles/test_editor.dir/tests/test_support.c.o
+[ 70%] Linking C executable test_heaps_sort
+[ 71%] Linking C executable test_editor
+[ 72%] Linking C executable test_graph_hash
+[ 75%] Built target test_heaps_sort
+[ 75%] Built target test_editor
+[ 76%] Building C object CMakeFiles/test_lists.dir/tests/test_lists.c.o
+[ 77%] Building C object CMakeFiles/pitiq.dir/cli/main.c.o
+[ 79%] Built target test_graph_hash
+[ 80%] Building C object CMakeFiles/test_race.dir/tests/test_race.c.o
+[ 81%] Building C object CMakeFiles/pitiq.dir/cli/print_structures.c.o
+[ 83%] Building C object CMakeFiles/test_race.dir/tests/test_support.c.o
+[ 84%] Linking C executable test_stacks_queues
+[ 87%] Built target test_stacks_queues
+[ 88%] Building C object CMakeFiles/test_strategy.dir/tests/test_strategy.c.o
+[ 89%] Linking C executable test_lists
+[ 90%] Linking C executable test_race
+[ 92%] Building C object CMakeFiles/test_strategy.dir/tests/test_support.c.o
+[ 93%] Built target test_lists
+[ 94%] Building C object CMakeFiles/test_trees.dir/tests/test_trees.c.o
+[ 96%] Linking C executable test_strategy
+[ 96%] Built target test_race
+[ 96%] Built target test_strategy
+[ 97%] Linking C executable pitiq
+[ 97%] Built target pitiq
+[ 98%] Linking C executable test_trees
 [100%] Built target test_trees

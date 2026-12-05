@@ -52,3 +52,9 @@ foreach(test_source ${PITIQ_TESTS})
     target_compile_options(${test_name} PRIVATE ${PITIQ_WARNINGS} -Wno-missing-prototypes)
     add_test(NAME ${test_name} COMMAND ${test_name})
 endforeach()
+
+# CLI-1..3 (golden session, invalid input, plain gcc build)
+if(PITIQ_CLI_SOURCES)
+    add_test(NAME cli_tests COMMAND sh ${CMAKE_CURRENT_SOURCE_DIR}/tests/cli/run_cli_tests.sh
+             $<TARGET_FILE:pitiq> ${CMAKE_CURRENT_SOURCE_DIR})
+endif()

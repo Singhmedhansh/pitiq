@@ -15,6 +15,9 @@ void avl_init(Avl *tree)
     tree->rotations_rl = 0;
     counters_reset(&tree->counters);
     tree->trace = NULL;
+    tree->pending_rotation = NULL;
+    tree->pending_a = -1;
+    tree->pending_b = -1;
 }
 
 static void free_nodes(Avl *tree, AvlNode *node)
@@ -68,7 +71,9 @@ static AvlNode *rotate_right(Avl *tree, AvlNode *y)
     update_height(x);
     tree->counters.pointer_writes += 2;
     tree->counters.rotations++;
-    trace_step(tree->trace, __FILE__, __LINE__, "Rotate right: the left child rises", x->id, y->id);
+    tree->pending_rotation = "Rotate right: the left child rises";
+    tree->pending_a = x->id;
+    tree->pending_b = y->id;
     return x;                                /* x is the new root of this subtree */
 }
 
@@ -82,8 +87,19 @@ static AvlNode *rotate_left(Avl *tree, AvlNode *x)
     update_height(y);
     tree->counters.pointer_writes += 2;
     tree->counters.rotations++;
-    trace_step(tree->trace, __FILE__, __LINE__, "Rotate left: the right child rises", y->id, x->id);
+    tree->pending_rotation = "Rotate left: the right child rises";
+    tree->pending_a = y->id;
+    tree->pending_b = x->id;
     return y;
+}
+
+/* Records the rotation in the trace now that the tree is whole again. */
+static void trace_pending_rotation(Avl *tree, int line)
+{
+    if (tree->pending_rotation != NULL) {
+        trace_step(tree->trace, __FILE__, line, tree->pending_rotation, tree->pending_a, tree->pending_b);
+        tree->pending_rotation = NULL;
+    }
 }
 
 /* Restores the AVL property at one node and returns the subtree's new root. */
@@ -129,8 +145,7 @@ static AvlNode *insert_at(Avl *tree, AvlNode *node, const LapRecord *record, boo
         leaf->left = NULL;
         leaf->right = NULL;
         *inserted = true;
-        trace_step(tree->trace, __FILE__, __LINE__, "Create the new leaf", leaf->id, -1);
-        return leaf;
+        return leaf;                         /* the caller links it in */
     }
     tree->counters.node_visits++;
     tree->counters.comparisons++;
@@ -145,12 +160,20 @@ static AvlNode *insert_at(Avl *tree, AvlNode *node, const LapRecord *record, boo
             return node;                     /* allocation failed below: tree unchanged */
         }
         node->left = new_left;
+        if (new_left->id == tree->next_id - 1 && new_left->height == 1 && *inserted) {
+            trace_step(tree->trace, __FILE__, __LINE__, "Link the new leaf as the left child", new_left->id, node->id);
+        }
+        trace_pending_rotation(tree, __LINE__);
     } else {
         AvlNode *new_right = insert_at(tree, node->right, record, inserted);
         if (new_right == NULL) {
             return node;
         }
         node->right = new_right;
+        if (new_right->id == tree->next_id - 1 && new_right->height == 1 && *inserted) {
+            trace_step(tree->trace, __FILE__, __LINE__, "Link the new leaf as the right child", new_right->id, node->id);
+        }
+        trace_pending_rotation(tree, __LINE__);
     }
     return rebalance(tree, node);            /* fix balance on the way back up */
 }
@@ -161,6 +184,7 @@ bool avl_insert(Avl *tree, LapRecord record)
     AvlNode *new_root = insert_at(tree, tree->root, &record, &inserted);
     if (new_root != NULL) {
         tree->root = new_root;
+        trace_pending_rotation(tree, __LINE__);
     }
     if (inserted) {
         tree->size++;
@@ -196,8 +220,10 @@ static AvlNode *delete_at(Avl *tree, AvlNode *node, const LapRecord *key, bool *
     int direction = lap_record_compare(key, &node->record);
     if (direction < 0) {
         node->left = delete_at(tree, node->left, key, deleted);
+        trace_pending_rotation(tree, __LINE__);
     } else if (direction > 0) {
         node->right = delete_at(tree, node->right, key, deleted);
+        trace_pending_rotation(tree, __LINE__);
     } else {
         *deleted = true;
         trace_step(tree->trace, __FILE__, __LINE__, "Found the node to delete", node->id, -1);
@@ -216,6 +242,7 @@ static AvlNode *delete_at(Avl *tree, AvlNode *node, const LapRecord *key, bool *
         tree->counters.element_moves++;
         bool removed = false;
         node->right = delete_at(tree, node->right, &successor_key, &removed);
+        trace_pending_rotation(tree, __LINE__);
     }
     return rebalance(tree, node);
 }
@@ -224,6 +251,7 @@ bool avl_delete(Avl *tree, const LapRecord *key)
 {
     bool deleted = false;
     tree->root = delete_at(tree, tree->root, key, &deleted);
+    trace_pending_rotation(tree, __LINE__);
     if (deleted) {
         tree->size--;
     }

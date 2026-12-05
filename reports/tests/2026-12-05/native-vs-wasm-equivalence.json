@@ -1,0 +1,13 @@
+{
+  "seeds": 20,
+  "circuits": [
+    "monza",
+    "silverstone",
+    "monaco"
+  ],
+  "comparisons": 120,
+  "identical": 120,
+  "failures": 0,
+  "liveAllocationsAfter": 1,
+  "firstFailure": null
+}

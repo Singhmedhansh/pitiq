@@ -13,6 +13,7 @@
 #include "pitiq/adt/strategy_plan.h"
 #include "pitiq/adt/tyre.h"
 #include "pitiq/dsa/circular_queue.h"
+#include "pitiq/dsa/clist.h"
 #include "pitiq/dsa/slist.h"
 
 #include <stdbool.h>
@@ -55,6 +56,7 @@ typedef struct Driver {
     int32_t      boundaries_crossed;   /* sectors completed in the race */
     int32_t      laps_completed;
     int32_t      sector_index;         /* sector currently being driven */
+    CListNode   *sector_node;          /* the same sector in the circuit's circular list */
     int64_t      sector_start_us;      /* when the current sector began */
     int64_t      sector_end_us;        /* scheduled end of the current sector */
     int64_t      crossing_us[4];       /* time of the last 4 boundary crossings */

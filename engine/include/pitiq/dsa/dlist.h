@@ -38,6 +38,7 @@ typedef struct DList {
     int32_t    next_id;
     OpCounters counters;
     Trace     *trace;
+    DListNode *active[2];      /* nodes being rewired right now (for snapshots taken mid-operation) */
 } DList;
 
 void       dlist_init(DList *list);

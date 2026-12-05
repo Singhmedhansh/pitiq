@@ -85,7 +85,8 @@ void linked_stack_to_json(const LinkedStack *stack, JsonWriter *out)
     json_key_int(out, "top", stack->top == NULL ? -1 : stack->top->id);
     json_key(out, "nodes");
     json_begin_array(out);
-    for (const LinkedStackNode *node = stack->top; node != NULL; node = node->below) {
+    int32_t emitted = 0;
+    for (const LinkedStackNode *node = stack->top; node != NULL && emitted <= stack->size; node = node->below, emitted++) {
         json_begin_object(out);
         json_key_int(out, "id", node->id);
         json_key_int(out, "below", node->below == NULL ? -1 : node->below->id);
