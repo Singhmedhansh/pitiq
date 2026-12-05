@@ -67,8 +67,8 @@ Circuit abrasiveness scales `linear_us` and `square_us` by a per-mille factor (8
 - Dirty air: if the gap to the car ahead is below 1,200,000 µs, the follower loses `150,000 × (1,200,000 − gap) / 1,200,000` µs in that sector.
 - An attempt happens when the gap is below 600,000 µs and the follower's expected sector time is faster.
 - Success probability `p = sigmoid(6 × (Δpace_s − difficulty_s))`. The sigmoid is a **precomputed 257-entry lookup table** in `model/lookup_tables.c` (input in 1/32-second steps from −4 s to +4 s, output in parts per 2³²), with linear interpolation in integers. The table is generated once by a script and committed, so the engine never evaluates `exp`.
-- Overtaking difficulty: Monza-like 0.2 s, Silverstone-like 0.4 s, Monaco-like 1.4 s (stored in µs).
-- Success ⇒ `dlist_swap_adjacent(...)` and a time cost of 100,000 µs to the passer and 200,000 µs to the passed car. Failure ⇒ gap reset to 300,000 µs.
+- Overtaking difficulty: Monza-like 0.3 s, Silverstone-like 0.6 s, Monaco-like 2.2 s (stored in µs). *Revised in Phase 4 after full-race runs: with the original 0.2 / 0.4 / 1.4 s, Monaco produced about 80 on-track passes per race, which is not credible for that circuit.*
+- Success ⇒ `dlist_swap_adjacent(...)` and a time cost of 100,000 µs to the passer only (`PASSER_COST_US`). The passed car's already-scheduled sector event is not moved, so no event in the heap ever has to be re-keyed. Failure ⇒ gap reset to 300,000 µs.
 
 ## 4. Pit stops
 
@@ -87,10 +87,14 @@ The exponential draw uses an inverse-CDF lookup table (integer, like the sigmoid
 
 A stop resets tyre age and appends a `PitStop` to the driver's singly linked list.
 
+## 4a. Pit-stop decisions
+
+Every car plans its race with the same strategy engine the Strategy Lab uses. At the start each car takes the best plan 70 % of the time, the second 20 % and the third 10 % (drawn from its own random stream), so the field does not all stop on the same lap. Cars re-plan from their current state when a safety car, VSC or weather change is declared.
+
 ## 5. Neutralisations
 
 - Per-lap incident probability 1.2% (stored as parts per 2³²); an incident becomes a safety car 45% of the time, otherwise a VSC.
-- Safety car: 3–5 laps, gaps compress to 800,000 µs, no overtaking.
+- Safety car: 3–5 laps, no overtaking. The queue leader runs at 160 % of its lap time; cars further back keep racing pace until they are 0.8 s behind the car ahead, so the field compresses over a lap or two rather than instantly.
 - VSC: 1–3 laps, gaps frozen proportionally.
 - Each SC/VSC posts a strategy-recompute request.
 
@@ -108,7 +112,7 @@ Three-state Markov chain evaluated each lap, probabilities in parts per 10,000:
 
 ## 7. Retirements
 
-Per-lap mechanical retirement probability 0.15% per car, plus 2% on a failed overtake attempt in the wet. Retirement unlinks the car from the standings list in O(1) and triggers a safety car with probability 30%.
+Per-lap mechanical retirement probability 0.15% per car. In the wet, a car that has attempted at least one overtake carries an extra 0.2% per lap (contact risk; `WET_CONTACT_PER_10000`). Retirement unlinks the car from the standings list in O(1) and triggers a safety car with probability 30%.
 
 ## 8. Randomness and determinism
 

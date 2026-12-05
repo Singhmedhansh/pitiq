@@ -108,7 +108,7 @@ Unity is compiled as a separate object with its own flags so engine code keeps `
 # Unit tests (CMake + CTest)
 cmake -S engine -B build && cmake --build build && ctest --test-dir build --output-on-failure
 
-# Same under sanitizers
+# Same under sanitizers (clang needs its runtime: apt-get install libclang-rt-18-dev)
 cmake -S engine -B build-asan -DPITIQ_SANITIZE=ON && cmake --build build-asan && ctest --test-dir build-asan
 
 # One test file with plain gcc

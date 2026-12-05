@@ -32,30 +32,30 @@ One set of `.c`/`.h` files builds three things: the native CLI, the native test 
 ## 2. Repository layout
 
 ```
-pitiq/
+pitiq/                       (as built; revised in Phase 9)
 ├─ engine/
-│  ├─ include/pitiq/
-│  │  ├─ core/      memory.h  pcg32.h  counters.h  trace.h  json_writer.h  fixed_pool.h
-│  │  ├─ dsa/       slist.h  dlist.h  clist.h  array_stack.h  linked_stack.h
-│  │  │             simple_queue.h  circular_queue.h  priority_queue.h  binary_heap.h
-│  │  │             nary_tree.h  bst.h  avl.h  traversal.h  sort.h
-│  │  │             graph_list.h  graph_matrix.h  graph_search.h
-│  │  │             hash_chaining.h  hash_open.h
-│  │  ├─ adt/       driver.h  race.h  tyre.h  pit_stop.h
-│  │  ├─ model/     tyre_model.h  lap_time_model.h  weather_model.h  lookup_tables.h
-│  │  ├─ sim/       race_engine.h  race_event.h  circuit.h  standings.h
-│  │  └─ strategy/  strategy_tree.h  strategy_search.h  strategy_rules.h
-│  ├─ src/          core/ dsa/ adt/ model/ sim/ strategy/   (one .c per .h)
+│  ├─ include/pitiq/         one header per module; every .h has a matching .c in src/
+│  │  ├─ core/      memory  counters  pcg32  json_writer  trace  fixed_pool  clock
+│  │  ├─ dsa/       slist  dlist  clist  array_stack  linked_stack
+│  │  │             simple_queue  circular_queue  binary_heap  priority_queue
+│  │  │             nary_tree  bst  avl  traversal  sort
+│  │  │             graph_list  graph_matrix  graph_search  hash_chaining  hash_open  items
+│  │  ├─ adt/       tyre  pit_stop  race_event  sector  driver  strategy_plan  lap_record
+│  │  ├─ model/     lookup_tables  tyre_model  weather_model  lap_time_model
+│  │  ├─ sim/       circuit  race_engine  lab_demos
+│  │  ├─ strategy/  strategy_search  strategy_editor
+│  │  └─ bench/     benchmarks         (shared by the CLI and the WASM build)
+│  ├─ src/          same tree, the .c files
 │  ├─ api/pitiq_api.c         C ABI exported to JavaScript (WASM build only)
-│  ├─ cli/          main.c  commands.c  print_structures.c
-│  ├─ tests/        test_<module>.c (Unity) + vendor/unity/
-│  ├─ bench/        bench_main.c  datasets.c
-│  ├─ data/         circuits (C source tables generated from data/circuits/*.json)
-│  └─ CMakeLists.txt         targets: pitiq_core (lib), pitiq (CLI), tests, asan, wasm
-├─ web/             Next.js app (unchanged plan; see §8)
-├─ scripts/         build-wasm.sh  extract-source-regions.ts  equivalence.mjs
+│  ├─ cli/          main.c  commands.c  print_structures.c  cli.h
+│  ├─ tests/        test_<area>.c (Unity), test_support.c, vendor/unity/, cli/ golden session
+│  ├─ generated/    source_hashes.h (SHA-256 of every .c, embedded in the WASM)
+│  └─ CMakeLists.txt         targets: pitiq_core (lib), pitiq (CLI), test_*, cli_tests; PITIQ_SANITIZE option
+├─ web/             Next.js static export (see §8); public/pitiq.wasm is committed and checked against the sources
+├─ scripts/         build-wasm.sh  run-engine-tests.sh  equivalence.mjs  gen_lookup_tables.py  gen_source_hashes.py
+├─ reports/         saved test, benchmark and screenshot evidence, by date
 ├─ spikes/c17-toolchain/      Phase 0 validation (kept as evidence)
-└─ PROJECT_BRIEF.md … SKILLS_AND_PLUGINS.md
+└─ docs/            guides and the academic report; root *.md are the planning documents
 ```
 
 ## 3. C coding conventions (viva-readable)
@@ -189,7 +189,8 @@ WebAssembly does not escape browser timer limits: `performance.now()` is coarsen
 - The site sends `Cross-Origin-Opener-Policy: same-origin` and `Cross-Origin-Embedder-Policy: require-corp` (via `vercel.json`) to get the finer timer; the Performance page reads `crossOriginIsolated` and measures the actual tick size, and displays both.
 - Each sample loops the operation until it lasts ≥ 10 ms; 5 warm-up samples are discarded; 21 samples are kept; the page shows median, IQR and operation counts.
 - Operation counts are deterministic and are the primary comparison; times are shown as "measured on this device".
-- The native CLI `bench` command uses `clock_gettime(CLOCK_MONOTONIC)` and prints the same statistics.
+- The native CLI `bench` command uses ISO C `timespec_get(TIME_UTC)` (core/clock.c; no POSIX dependency) and the same harness code, so it prints the same statistics.
+- As built, the browser Quick mode uses 7 samples, 2 warm-ups and a 2 ms minimum sample; Full mode uses 21 / 5 / 10 ms as above.
 
 ## 9. Builds
 

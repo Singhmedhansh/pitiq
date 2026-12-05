@@ -34,7 +34,7 @@ Recovery file: if context is lost, read this file, then the Phase 0 documents, t
 - WASM: `scripts/build-wasm.sh` (toolchain at /home/claude/toolchain); equivalence: `node scripts/equivalence.mjs`
 - CLI demo: `build/pitiq --seed 2026 "race laps 10; standings"`
 
-## Documentation updates to apply in Phase 9
+## Documentation updates (APPLIED in Phase 9)
 - SIMULATION_MODEL §3: overtaking difficulty tuned after first full-race runs: Monza 0.3 s, Silverstone 0.6 s, Monaco 2.2 s (was 0.2/0.4/1.4) — Monaco produced ~80 on-track passes per race with 1.4 s.
 - SIMULATION_MODEL §3: only the passing car pays a time cost (100 ms); the passed car's already-scheduled event is not moved.
 - SIMULATION_MODEL §5: under a safety car, cars far behind drive at racing pace until 0.8 s behind the car ahead (field compression); the queue leader runs at 160 % lap time.

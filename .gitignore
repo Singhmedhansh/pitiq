@@ -3,7 +3,6 @@ out/
 node_modules/
 .next/
 web/out/
-web/public/pitiq.wasm
 *.o
 spikes/c17-toolchain/out/
 reports/tmp/

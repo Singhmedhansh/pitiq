@@ -76,7 +76,7 @@ Revision 2: engine in ISO C17; native CLI added as a mandatory fallback; strateg
 | S6 | Report: recommended, alternatives, predicted time, nodes generated / evaluated / rejected by reason, execution time, assumptions, and a **search label**: "Exhaustive within constraints" or "Budget-limited — best found". Never claim global optimality | M |
 | S7 | Recompute on SC, VSC, weather change, retirement of the car ahead | M |
 | S8 | Runs in a separate strategy worker, in resumable batches; stale searches are cancelled | M |
-| S9 | Fixed one-stop baseline comparison | M |
+| S9 | Fixed-rule baseline comparison (fewest legal equal stints; one stop at half distance where it fits) | M |
 | S10 | Dynamic-programming baseline | O |
 
 ### 3.5 Pages (unchanged from approved plan)
