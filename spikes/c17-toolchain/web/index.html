@@ -1,0 +1,9 @@
+<!doctype html><meta charset="utf-8"><title>PitIQ C17 spike</title>
+<pre id="out">running…</pre>
+<script type="module">
+import { runSpike } from './harness.mjs';
+const bytes = await (await fetch('../out/pitiq-spike.wasm')).arrayBuffer();
+const r = await runSpike(bytes);
+document.getElementById('out').textContent = JSON.stringify(r);
+window.__result = r;
+</script>

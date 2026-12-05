@@ -1,0 +1,5 @@
+MATCH    list_size: reference=684 engine=684
+MATCH    list_sum: reference=34594977 engine=34594977
+MATCH    list_checksum: reference=1153297799 engine=1153297799
+MATCH    race_time_ms: reference=4485271 engine=4485271
+MATCH    rng_first: reference=831089821 engine=831089821

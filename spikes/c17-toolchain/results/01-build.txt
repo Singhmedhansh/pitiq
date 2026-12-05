@@ -1,0 +1,4 @@
+build ok
+exit=0
+--- C++ compiler invoked by build.sh? (grep for g++/clang++/.cpp)
+none

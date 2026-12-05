@@ -1,0 +1,3 @@
+size_bytes 51787
+imports []
+exports memory,_initialize,api_alloc,api_free,api_run,api_result_size

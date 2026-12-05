@@ -1,0 +1,5 @@
+Comparing native gcc, native clang, WASM in Node, WASM in Chrome:
+IDENTICAL  03-native-gcc.json == 03-native-clang.json
+IDENTICAL  03-native-gcc.json == 04-wasm-node.json
+IDENTICAL  03-native-gcc.json == 05-wasm-chrome.json
+{"list_size":684,"list_sum":34594977,"list_checksum":1153297799,"race_time_ms":4485271,"rng_first":831089821,"allocations_total":1000,"allocations_live_after_cleanup":0,"ok":1}

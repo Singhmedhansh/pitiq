@@ -1,0 +1,137 @@
+# PitIQ — Simulation Model (revision 2: integer / fixed-point)
+
+**Every number in this document is a simulation assumption.** Values are chosen to give plausible race behaviour and are tunable per circuit. They are not fitted to, and make no claim to reproduce, real Formula 1 telemetry. Values marked *(rule of thumb)* are widely quoted approximations, still treated here as assumptions.
+
+## 0. Units
+
+The engine contains **no floating-point arithmetic**. Native and WebAssembly builds must produce byte-identical results, and IEEE floating point is not relied on for that.
+
+| Quantity | Engine type and unit |
+|---|---|
+| Time | `int64_t` microseconds (µs) |
+| Fuel mass | `int32_t` grams |
+| Distance | `int32_t` millimetres (graph weights in metres) |
+| Probability | `uint32_t` parts per 2³² (compared directly with a PCG32 draw) |
+| Model coefficients | integers in µs per unit (e.g. µs per lap of tyre age) |
+| Display | JavaScript / the CLI convert µs to seconds for printing only |
+
+Division is integer division through one helper, `div_round_half_even()`, so rounding behaves the same everywhere.
+
+## 1. Lap and sector time
+
+For driver *d* on lap *l*, sector *s* with share `share_ppm[s]` (parts per million; the shares sum to 1,000,000):
+
+```
+lap_us     = base_us[circuit]
+           + compound_offset_us[k]
+           + tyre_wear_us(k, age)                 §2
+           + fuel_us_per_kg × fuel_g(l) / 1000
+           + driver_offset_us[d]
+           + weather_penalty_us(w, k)             §6
+sector_us  = lap_us × share_ppm[s] / 1,000,000
+           × neutralisation_factor_permille / 1000   (1000 green, 1400 VSC, 1600 SC)
+           + traffic_us(d, s)                     §3
+           + noise_us(d, s)                       §1.1
+```
+
+| Parameter | Default (integer) | Meaning |
+|---|---|---|
+| `base_us` | Monza-like 81,000,000; Silverstone-like 88,000,000; Monaco-like 73,000,000 | Reference lap, new mediums, empty tank |
+| `compound_offset_us` | Soft −600,000; Medium 0; Hard +450,000 | Fresh-tyre pace |
+| `fuel_us_per_kg` | 30,000 *(rule of thumb: ~0.03 s/kg)* | Fuel effect |
+| `fuel_g(l)` | 100,000 − burn × (l − 1), burn = 100,000 / laps | Fuel at lap start |
+| `driver_offset_us` | drawn once per seed in [−350,000, +350,000] | Driver skill |
+| `consistency_us` | 80,000 – 250,000 | Lap-time spread per driver |
+
+### 1.1 Noise without floating point
+
+Gaussian noise via Box–Muller needs `log` and `cos`. Instead the engine uses the **Irwin–Hall** approximation: the sum *S* of 12 uniform integers in [0, 65535] has mean 393,210 and standard deviation ≈ 65,536, so `noise_us = (2 × S − 786,420) × consistency_us / 131,072`, clamped to ±3 × `consistency_us`. This is approximately normal, integer-only, and identical on every platform.
+
+## 2. Tyre degradation
+
+```
+tyre_wear_us(k, a) = linear_us[k] × a + square_us[k] × a²                         a ≤ cliff[k]
+                   = linear_us[k] × a + square_us[k] × a² + cliff_us[k] × (a − cliff[k])²   a > cliff[k]
+```
+
+| Compound | `linear_us` (µs/lap) | `square_us` (µs/lap²) | `cliff` (laps) | `cliff_us` (µs/lap²) |
+|---|---|---|---|---|
+| Soft | 70,000 | 2,000 | 18 | 60,000 |
+| Medium | 45,000 | 1,000 | 30 | 40,000 |
+| Hard | 30,000 | 600 | 42 | 30,000 |
+
+Circuit abrasiveness scales `linear_us` and `square_us` by a per-mille factor (800 – 1300).
+
+## 3. Traffic and overtaking
+
+- Dirty air: if the gap to the car ahead is below 1,200,000 µs, the follower loses `150,000 × (1,200,000 − gap) / 1,200,000` µs in that sector.
+- An attempt happens when the gap is below 600,000 µs and the follower's expected sector time is faster.
+- Success probability `p = sigmoid(6 × (Δpace_s − difficulty_s))`. The sigmoid is a **precomputed 257-entry lookup table** in `model/lookup_tables.c` (input in 1/32-second steps from −4 s to +4 s, output in parts per 2³²), with linear interpolation in integers. The table is generated once by a script and committed, so the engine never evaluates `exp`.
+- Overtaking difficulty: Monza-like 0.2 s, Silverstone-like 0.4 s, Monaco-like 1.4 s (stored in µs).
+- Success ⇒ `dlist_swap_adjacent(...)` and a time cost of 100,000 µs to the passer and 200,000 µs to the passed car. Failure ⇒ gap reset to 300,000 µs.
+
+## 4. Pit stops
+
+```
+pit_loss_us = pit_lane_us[circuit] × neutralisation_permille / 1000 + stationary_us
+stationary_us = 2,400,000 + exponential_lookup(draw)   (mean extra 400,000, capped at 8,000,000 total)
+```
+
+The exponential draw uses an inverse-CDF lookup table (integer, like the sigmoid).
+
+| Circuit | `pit_lane_us` | Under SC | Under VSC |
+|---|---|---|---|
+| Monza-like | 22,500,000 | × 500‰ | × 650‰ |
+| Silverstone-like | 20,000,000 | × 500‰ | × 650‰ |
+| Monaco-like | 19,500,000 | × 500‰ | × 650‰ |
+
+A stop resets tyre age and appends a `PitStop` to the driver's singly linked list.
+
+## 5. Neutralisations
+
+- Per-lap incident probability 1.2% (stored as parts per 2³²); an incident becomes a safety car 45% of the time, otherwise a VSC.
+- Safety car: 3–5 laps, gaps compress to 800,000 µs, no overtaking.
+- VSC: 1–3 laps, gaps frozen proportionally.
+- Each SC/VSC posts a strategy-recompute request.
+
+## 6. Weather
+
+Three-state Markov chain evaluated each lap, probabilities in parts per 10,000:
+
+| From \ To | Dry | Damp | Wet |
+|---|---|---|---|
+| Dry | 9,700 | 300 | 0 |
+| Damp | 1,000 | 8,200 | 800 |
+| Wet | 0 | 1,500 | 8,500 |
+
+`weather_penalty_us` on dry compounds: Damp +3,000,000 (soft +2,500,000); Wet +9,000,000, and incident probability × 3. Intermediate/wet tyres are an optional extension; until then rain is a demonstration lever and the UI says so.
+
+## 7. Retirements
+
+Per-lap mechanical retirement probability 0.15% per car, plus 2% on a failed overtake attempt in the wet. Retirement unlinks the car from the standings list in O(1) and triggers a safety car with probability 30%.
+
+## 8. Randomness and determinism
+
+- Generator: PCG32 (integer only), seeded from the user seed through SplitMix64.
+- Separate streams for pace, overtaking, incidents, weather and pit crew, so turning one feature off does not change the others.
+- No floating point in the engine (§0), no reads of the clock or the environment during simulation.
+- **Verified, not assumed:** the test suite runs identical seeds and configurations through native gcc, native clang, WASM in Node and WASM in headless Chrome and compares the event logs byte for byte (Phase 0 spike already does this for a list + integer lap-time model; see `spikes/c17-toolchain/results/`).
+
+## 9. Strategy evaluation model
+
+Predicted race time for a candidate strategy uses the deterministic part of §1 (noise, traffic and incidents at expected values):
+
+```
+T(strategy) = Σ_stints Σ_laps [ base + compound_offset + tyre_wear + fuel + driver_offset ]
+            + Σ_stops [ pit_lane + expected_stationary ]
+```
+
+**Lower bound for branch-and-bound** on the remaining laps: every remaining lap at the fastest compound offset, zero tyre wear, the actual fuel effect, and no further stops. It never overestimates, so pruning a branch whose partial time + bound is not better than the K-th best kept strategy cannot remove a strategy that belongs in the top K *on the explored grid*.
+
+**Rules:** at least two different dry compounds in a dry race; stint length from 5 laps to cliff + 6 laps; at most 3 stops; pit laps on a grid of step *g* (default 2 laps).
+
+**What results mean:** see ARCHITECTURE.md §6.3. The engine reports "Exhaustive within constraints" or "Budget-limited — best found", never "optimal".
+
+## 10. Limitations (shown on the Docs page)
+
+No tyre temperature, track evolution, DRS zones, team orders, blue flags, slipstream, car setup or driver fatigue. Overtaking is a probability, not a physical model. Noise is approximately, not exactly, normal. Circuits are simplified approximate traces of real venues. The strategy result depends on the grid, stop limit and model. Nothing here predicts a real race.

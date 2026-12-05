@@ -1,0 +1,13 @@
+tests/test_slist.c:47:test_empty_list:PASS
+tests/test_slist.c:48:test_append_keeps_order:PASS
+tests/test_slist.c:49:test_remove_head:PASS
+tests/test_slist.c:50:test_remove_tail_updates_tail:PASS
+tests/test_slist.c:51:test_remove_only_node:PASS
+tests/test_slist.c:52:test_remove_missing:PASS
+tests/test_slist.c:53:test_allocation_failure_leaves_list_unchanged:PASS
+tests/test_slist.c:54:test_repeated_reset:PASS
+
+-----------------------
+8 Tests 0 Failures 0 Ignored 
+OK
+exit=0
