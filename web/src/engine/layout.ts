@@ -6,9 +6,9 @@ import type { Frame, FrameCar } from './types';
 export const FRAME_HEADER_SIZE = 56;
 export const FRAME_CAR_SIZE = 88;
 export const FRAME_CARS_OFFSET = 56;
-export const FRAME_MAX_CARS = 20;
+export const FRAME_MAX_CARS = 22;
 export const FRAME_BYTES = FRAME_CARS_OFFSET + FRAME_CAR_SIZE * FRAME_MAX_CARS;
-export const LAYOUT = { headerSize: 56, carSize: 88, carsOffset: 56, clockUs: 0, leaderLaps: 24, logCount: 52, sectorStartUs: 40, bestLapUs: 80 };
+export const LAYOUT = { headerSize: 56, carSize: 88, carsOffset: 56, maxCars: FRAME_MAX_CARS, frameSize: FRAME_BYTES, clockUs: 0, leaderLaps: 24, logCount: 52, sectorStartUs: 40, bestLapUs: 80 };
 
 const i64 = (view: DataView, offset: number) => Number(view.getBigInt64(offset, true));
 
