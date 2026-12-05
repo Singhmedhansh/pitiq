@@ -20,7 +20,7 @@ const failures = [];
 for (let c = 0; c < circuits.length; c++) {
   for (let s = 1; s <= seeds; s++) {
     const seed = s * 1013;
-    const race = e.api_race_create(seed, c, 0, 20, 7, 2);
+    const race = e.api_race_create(seed, c, 0, 22, 7, 2);
     e.api_race_run_to_finish(race);
     const state = engine.json(e.api_race_state_json(race));
     const wasmLog = engine.text(e.api_race_log_json(race, 0, 1e9));
