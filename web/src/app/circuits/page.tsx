@@ -4,7 +4,7 @@ import { useRace } from '@/race/RaceProvider';
 import { EngineError } from '@/components/EngineError';
 import { AdjacencyMatrix } from '@/lab/StructureView';
 import { CodePanel, verifySources, type SourceBundle } from '@/lab/CodePanel';
-import { outlinePath } from '@/race/geometry';
+import { circuitViewBox, outlinePath } from '@/race/geometry';
 import type { CircuitJson } from '@/engine/types';
 
 interface SearchJson {
@@ -123,7 +123,7 @@ export default function CircuitExplorerPage() {
           </div>
           <div className="panel-body">
             {circuit && search && (
-              <svg viewBox="40 60 940 900" className="graph-map" role="img" aria-label={`${circuit.name} graph with ${algorithm.toUpperCase()} progress`}>
+              <svg viewBox={circuitViewBox(circuit, 70)} className="graph-map" role="img" aria-label={`${circuit.name} graph with ${algorithm.toUpperCase()} progress`}>
                 <defs>
                   <marker id="arrow" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
                     <path d="M0,0 L10,5 L0,10 z" fill="var(--graphite-600)" />
@@ -132,8 +132,8 @@ export default function CircuitExplorerPage() {
                     <path d="M0,0 L10,5 L0,10 z" fill="var(--racing-red)" />
                   </marker>
                 </defs>
-                <path d={outline} fill="none" stroke="var(--tarmac-050)" strokeWidth={30} strokeLinejoin="round" />
-                <path d={pit} fill="none" stroke="var(--tarmac-100)" strokeWidth={8} strokeDasharray="6 5" />
+                <path d={outline} fill="none" stroke="#dce0df" strokeWidth={35} strokeLinejoin="round" />
+                <path d={pit} fill="none" stroke="#aeb8bf" strokeWidth={8} strokeDasharray="6 5" />
                 {circuit.graph.vertices.flatMap((v) => v.edges.map((e) => {
                   const to = circuit.graph.vertices[e.to];
                   const inTree = visitedSet.has(e.to) && search.result.parent[e.to] === v.id;
