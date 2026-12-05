@@ -44,9 +44,9 @@ static const SourceHash SOURCE_HASHES[SOURCE_HASH_COUNT] = {
     {"weather_model.c", "99b8f389f5f0ecceaee0ea33eb2b4d3a99beac1387e1debcc5b9391bdefe0a88"},
     {"circuit.c", "30518f394fcc3461986f4718d5f9c1c2374018b6e817c459d6e4b0a12aec63e1"},
     {"lab_demos.c", "afe30e8fd20349a3d46378f906883f8dc72599eb31abb47dbcefc518ff1b6896"},
-    {"race_engine.c", "99cdad987f18b6583858d0c1e2c2bac9ba1fa9e62a57d1dc6374fe0f0544b30a"},
+    {"race_engine.c", "e17517cbbc9e5edff2705c21449d34a809a0a0f81c4fc0e4ae8c0e82f19c322c"},
     {"strategy_editor.c", "9f1b06a4a4701d3856909a6d1422fa923e7289e73cf69b7135f0aae39e84f171"},
     {"strategy_search.c", "586c0b2a6c6b22119abef4336ecbc465aa905f56fbe916c0ed696d430064bcdd"},
 };
-#define PITIQ_BUILD_FINGERPRINT "7a69105e043409c33aca5627069a9f51bdc707b4f93b54f1b312c790f790b133"
+#define PITIQ_BUILD_FINGERPRINT "6c517d475f5300e0eb65a856094c997df0a9375b3bf919a1f541ff3d5e376e28"
 #endif
