@@ -43,15 +43,15 @@
 #include <stdbool.h>
 #include <stdint.h>
 
-#define MAX_CARS 20
-#define TEAM_COUNT 10
+#define MAX_CARS 22
+#define TEAM_COUNT 11
 #define OUTBOX_CAPACITY 4096
 
 typedef struct RaceConfig {
     uint64_t seed;
     int32_t  circuit_id;
     int32_t  laps;               /* 0 = circuit default */
-    int32_t  car_count;          /* 2..20 */
+    int32_t  car_count;          /* 2..22 */
     bool     incidents;          /* random safety cars / VSCs */
     bool     weather_changes;
     bool     retirements;

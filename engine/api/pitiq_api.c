@@ -125,6 +125,8 @@ const char *api_layout_json(void)
     json_key_int(out, "headerSize", (int64_t)sizeof(ApiFrameHeader));
     json_key_int(out, "carSize", (int64_t)sizeof(ApiFrameCar));
     json_key_int(out, "carsOffset", (int64_t)offsetof(ApiFrame, cars));
+    json_key_int(out, "maxCars", MAX_CARS);
+    json_key_int(out, "frameSize", (int64_t)sizeof(ApiFrame));
     json_key_int(out, "clockUs", (int64_t)offsetof(ApiFrameHeader, clock_us));
     json_key_int(out, "leaderLaps", (int64_t)offsetof(ApiFrameHeader, leader_laps));
     json_key_int(out, "logCount", (int64_t)offsetof(ApiFrameHeader, log_count));

@@ -55,7 +55,7 @@ PitIQ makes each such choice explicit and measurable, and lets the reader watch 
 
 ### 1.3 Scope and honesty constraints
 
-The race model is a simplification; all teams and drivers are fictional, and circuit layouts are approximate (§7). Strategy results are never called optimal: the search reports either "exhaustive within constraints" or "budget-limited — best found". Benchmark results are measured at run time, never written in by hand.
+The race model is a simplification; the grid uses real 2026 driver and team identities but synthetic performance, and circuit layouts are approximate (§7). Strategy results are never called optimal: the search reports either "exhaustive within constraints" or "budget-limited — best found". Benchmark results are measured at run time, never written in by hand.
 
 ---
 
@@ -294,7 +294,7 @@ They reproduced every finding they marked confirmed. All confirmed findings were
 ## 7. Limitations
 
 - The model omits tyre temperature, track evolution, DRS, slipstream, team orders, blue flags, car setup and driver fatigue. Overtaking is a probability, not a physical model.
-- Circuits are simplified, approximate outlines. Teams and drivers are fictional. Nothing here predicts a real race.
+- Circuits are simplified, approximate outlines. The 2026 grid is real; driver and car performance is simulated. Nothing here predicts a real race.
 - Intermediate and wet tyres are not modelled; rain is a demonstration of re-planning.
 - Strategy results depend on the plan grid, the stop limit and the model. They are the best plans *within those constraints*.
 - Browser benchmark times depend on the device. The operation counts are the portable comparison.

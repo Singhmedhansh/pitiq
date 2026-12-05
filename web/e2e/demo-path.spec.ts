@@ -3,7 +3,7 @@ import { expect, test } from '@playwright/test';
 
 test('faculty demo path: race, safety car, strategy, lab trace, circuit BFS', async ({ page }) => {
   await page.goto('/race/');
-  await expect(page.locator('.tower-list li')).toHaveCount(20);
+  await expect(page.locator('.tower-list li')).toHaveCount(22);
   // Run the race forward and deploy the safety car.
   await page.getByRole('button', { name: 'Safety car', exact: true }).click();
   await page.getByRole('button', { name: 'Play race' }).click();

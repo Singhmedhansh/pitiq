@@ -31,7 +31,7 @@ PitIQ should feel like the software on a team's pit wall, printed on white: dens
 
 The soft-tyre red sits close to the action red, so compounds always carry their letter and ring shape; colour alone never encodes meaning (also required for colour-blind users).
 
-**Team colours:** ten fictional teams. A categorical palette will be generated and validated for contrast and colour-vision deficiency with the dataviz validator in Phase 4, then frozen here.
+**Team colours:** eleven 2026 F1 teams. Team-inspired hues are reinforced by driver codes and team names; identity does not rely on colour alone.
 
 ## 3. Typography
 

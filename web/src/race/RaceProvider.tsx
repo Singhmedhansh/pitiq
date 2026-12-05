@@ -9,7 +9,7 @@ import { readFrame } from '@/engine/layout';
 import type { CircuitJson, Frame, LogEntry, RaceConfigJson, RaceSetup } from '@/engine/types';
 
 export const DEFAULT_SETUP: RaceSetup = {
-  seed: 2026, circuitId: 0, laps: 0, cars: 20, incidents: true, weather: true, retirements: true,
+  seed: 2026, circuitId: 0, laps: 0, cars: 22, incidents: true, weather: true, retirements: true,
 };
 export const SPEEDS = [1, 2, 4, 8, 16, 32, 64];
 

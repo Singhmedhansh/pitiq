@@ -161,4 +161,4 @@ The result: gcc, clang and WebAssembly produce byte-identical event logs (120/12
   - Plus O(1) list updates.
   - At each lap completion: the AVL insert, O(log L) for L laps so far, and the BST insert, O(h), which can be O(L) because that tree is not balanced (the point of the comparison).
   - Plus an occasional strategy re-plan, which is bounded by its node budget.
-- *Limitations?* SIMULATION_MODEL.md §10. Simplified circuits, no fuel strategy choice, intermediate and wet tyres not modelled, and fictional teams.
+- *Limitations?* SIMULATION_MODEL.md §10. Simplified circuits, no fuel strategy choice, intermediate and wet tyres not modelled, and synthetic driver/team performance.

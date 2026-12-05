@@ -6,10 +6,10 @@ BIN="$1"
 ENGINE="$2"
 DIR="$ENGINE/tests/cli"
 failures=0
-SCRIPT="race laps 12; standings; pits VAR; events heap; strategy VAR stops 2 step 2; inspect sectors; inspect drivers; inspect bfs 0; sc; race laps 3; log 10; digest"
+SCRIPT="race laps 12; standings; pits VER; events heap; strategy VER stops 2 step 2; inspect sectors; inspect drivers; inspect bfs 0; sc; race laps 3; log 10; digest"
 normalise() {
     # Execution times vary between machines and runs; everything else must match exactly.
-    sed -E 's/, [0-9]+\.[0-9]+ ms$/, <time> ms/'
+    sed -E 's/, [0-9]+\.[0-9]+ ms$/, <time> ms/; s/[[:space:]]+$//'
 }
 
 # CLI-1: golden output for a fixed seed

@@ -17,7 +17,7 @@ bool session_start(Session *session)
     session->race = race_create(&session->config);
     session->log_printed = 0;
     if (session->race == NULL) {
-        printf("Could not create the race (check --circuit, --laps 5..100 and --cars 2..20).\n");
+        printf("Could not create the race (check --circuit, --laps 5..100 and --cars 2..22).\n");
         return false;
     }
     printf("New race: %s, %d laps, %d cars, seed %" PRIu64 ". Type 'help' for commands.\n",
@@ -49,7 +49,7 @@ static void print_help(void)
         "  sc | vsc | rain | retire CODE           race-control demonstrations\n"
         "  reset                                   same seed and settings, from the start\n"
         "  help | quit\n"
-        "Driver codes: VAR BRE CAS DUA ARA RIC HAL SAL WEB FOR OKA NWO LIN MOR NOV MEH PET BEN HAD RAM\n");
+        "Driver codes: VER NOR LEC RUS ALO SAI GAS LAW BEA HUL PER HAD PIA HAM ANT STR ALB COL LIN CAM BOR BOT\n");
 }
 
 static int32_t split(char *line, char **words)
@@ -77,7 +77,7 @@ static int32_t split(char *line, char **words)
 static Driver *driver_arg(Session *session, int32_t count, char **words, int32_t index)
 {
     if (index >= count) {
-        printf("Give a driver code, e.g. VAR.\n");
+        printf("Give a driver code, e.g. VER.\n");
         return NULL;
     }
     char code[DRIVER_CODE_LENGTH] = {0};

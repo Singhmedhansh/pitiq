@@ -27,11 +27,33 @@ static Race *make(uint64_t seed, int32_t circuit, int32_t laps, int32_t cars)
     return race;
 }
 
+static void test_2026_grid(void)
+{
+    RaceConfig config = race_default_config();
+    TEST_ASSERT_EQUAL_INT32(22, config.car_count);
+    Race *race = race_create(&config);
+    TEST_ASSERT_NOT_NULL(race);
+    const char *codes[] = {"VER", "NOR", "LEC", "RUS", "ALO", "SAI", "GAS", "LAW", "BEA", "HUL", "PER",
+                           "HAD", "PIA", "HAM", "ANT", "STR", "ALB", "COL", "LIN", "CAM", "BOR", "BOT"};
+    const int32_t numbers[] = {3, 1, 16, 63, 14, 55, 10, 30, 87, 27, 11, 6, 81, 44, 12, 18, 23, 43, 41, 51, 5, 77};
+    for (int32_t i = 0; i < MAX_CARS; ++i) {
+        TEST_ASSERT_EQUAL_STRING(codes[i], race->drivers[i].code);
+        TEST_ASSERT_EQUAL_INT32(numbers[i], race->drivers[i].number);
+        TEST_ASSERT_EQUAL_INT32(i % TEAM_COUNT, race->drivers[i].team_id);
+        TEST_ASSERT_EQUAL_PTR(&race->drivers[i], race->standing_node[i]->driver);
+    }
+    TEST_ASSERT_EQUAL_INT32(11, TEAM_COUNT);
+    TEST_ASSERT_EQUAL_STRING("Cadillac", race->teams[10].name);
+    race_destroy(race);
+    config.car_count = MAX_CARS + 1;
+    TEST_ASSERT_NULL(race_create(&config));
+}
+
 static void test_sim1_same_seed_same_race(void)
 {
     for (int32_t circuit = 0; circuit < CIRCUIT_COUNT; circuit++) {
-        Race *a = make(42, circuit, 0, 20);
-        Race *b = make(42, circuit, 0, 20);
+        Race *a = make(42, circuit, 0, MAX_CARS);
+        Race *b = make(42, circuit, 0, MAX_CARS);
         race_run_to_finish(a);
         race_run_to_finish(b);
         TEST_ASSERT_EQUAL_INT32(a->log_count, b->log_count);
@@ -52,8 +74,8 @@ static void test_sim1_same_seed_same_race(void)
 
 static void test_sim2_different_seeds_differ(void)
 {
-    Race *a = make(1, 0, 0, 20);
-    Race *b = make(2, 0, 0, 20);
+    Race *a = make(1, 0, 0, MAX_CARS);
+    Race *b = make(2, 0, 0, MAX_CARS);
     race_run_to_finish(a);
     race_run_to_finish(b);
     TEST_ASSERT_NOT_EQUAL(a->log_hash, b->log_hash);
@@ -78,7 +100,7 @@ static void assert_standings_consistent(const Race *race)
 
 static void test_sim3_sim4_standings_and_event_order(void)
 {
-    Race *race = make(7, 1, 0, 20);
+    Race *race = make(7, 1, 0, MAX_CARS);
     int64_t previous = 0;
     int32_t steps = 0;
     while (race_step_events(race, 1) == 1) {
@@ -98,7 +120,7 @@ static void test_sim3_sim4_standings_and_event_order(void)
 static void test_sim5_every_car_finishes_or_retires(void)
 {
     for (int32_t circuit = 0; circuit < CIRCUIT_COUNT; circuit++) {
-        Race *race = make(99, circuit, 0, 20);
+        Race *race = make(99, circuit, 0, MAX_CARS);
         race_run_to_finish(race);
         TEST_ASSERT_TRUE(race->finished);
         TEST_ASSERT_EQUAL_INT32(race->config.laps, race->leader_laps);
@@ -174,7 +196,7 @@ static void test_sim7_no_on_track_overtakes_behind_safety_car(void)
 
 static void test_sim8_pit_stop_effects(void)
 {
-    Race *race = make(5, 0, 0, 20);
+    Race *race = make(5, 0, 0, MAX_CARS);
     race_run_to_finish(race);
     int32_t stops = 0;
     for (int32_t i = 0; i < race->car_count; i++) {
@@ -197,7 +219,7 @@ static void test_sim8_pit_stop_effects(void)
     TEST_ASSERT_EQUAL_INT32(stops, pit_logs);
     race_destroy(race);
     /* Tyre age resets at a stop. */
-    race = make(5, 0, 0, 20);
+    race = make(5, 0, 0, MAX_CARS);
     Driver *d = &race->drivers[0];
     while (d->pit_history.size == 0 && race_step_events(race, 1) == 1) {
     }
@@ -236,14 +258,14 @@ static void test_sim10_repeated_create_destroy_and_allocation_failures(void)
 
 static void test_lookup_tables_and_queries(void)
 {
-    Race *race = make(3, 2, 20, 20);
+    Race *race = make(3, 2, 20, MAX_CARS);
     race_advance_laps(race, 5);
     for (int32_t i = 0; i < race->car_count; i++) {
         TEST_ASSERT_EQUAL_PTR(&race->drivers[i], race_find_driver(race, race->drivers[i].code));
         TEST_ASSERT_EQUAL_INT32(i, race_find_driver(race, race->drivers[i].code)->id);
     }
     TEST_ASSERT_NULL(race_find_driver(race, "XYZ"));
-    TEST_ASSERT_NOT_NULL(race_find_team(race, "VRT"));
+    TEST_ASSERT_NOT_NULL(race_find_team(race, "RBR"));
     TEST_ASSERT_TRUE(chained_hash_check(&race->driver_index));
     TEST_ASSERT_TRUE(open_hash_check(&race->team_index));
     TEST_ASSERT_EQUAL_INT64(0, race_gap_to_leader_us(race, race->standings.head->driver));
@@ -269,7 +291,7 @@ static void test_lookup_tables_and_queries(void)
 static void test_pre_race_plans_obey_two_compound_rule(void)
 {
     for (int32_t circuit = 0; circuit < CIRCUIT_COUNT; circuit++) {
-        Race *race = make(2026, circuit, 0, 20);
+        Race *race = make(2026, circuit, 0, MAX_CARS);
         for (int32_t car = 0; car < race->car_count; car++) {
             StrategyInput input = race_strategy_input(race, &race->drivers[car]);
             TEST_ASSERT_TRUE(input.choose_start_compound);
@@ -314,7 +336,7 @@ static void test_bad_configurations_are_refused(void)
 
 static void test_lab_demos_produce_traces(void)
 {
-    Race *race = make(2026, 0, 0, 20);
+    Race *race = make(2026, 0, 0, MAX_CARS);
     race_advance_laps(race, 25);
     const char *names[] = {"slist", "dlist", "clist", "array_stack", "linked_stack", "simple_queue", "circular_queue",
                            "priority_queue", "heap_sort", "nary_tree", "bst", "avl", "hash_chaining", "hash_open"};
@@ -350,7 +372,7 @@ static int32_t car_with_queued_pit_stop(const Race *race)
    no longer had. A queued stop must now obey the plan in force when it runs. */
 static void test_queued_pit_stop_obeys_the_current_plan(void)
 {
-    Race *race = make(2026, 0, 53, 20);
+    Race *race = make(2026, 0, 53, MAX_CARS);
     int32_t car = -1;
     for (int32_t i = 0; i < 400000 && car < 0 && !race->finished; i++) {
         race_step_events(race, 1);
@@ -389,7 +411,7 @@ static void test_queued_pit_stop_obeys_the_current_plan(void)
    rules (past the finish, stints too long). */
 static void test_set_plan_refuses_illegal_plans(void)
 {
-    Race *race = make(2026, 0, 53, 20);
+    Race *race = make(2026, 0, 53, MAX_CARS);
     race_advance_laps(race, 5);
     Driver *driver = &race->drivers[0];
     StrategyPlan past_finish = strategy_plan_empty(driver->laps_completed, driver->tyre.age_laps);
@@ -449,7 +471,7 @@ static void test_retirements_do_not_move_incidents(void)
    index entries that could not be stored are counted, and nothing leaks. */
 static void test_out_of_memory_mid_race_is_counted_not_fatal(void)
 {
-    Race *race = make(2026, 0, 53, 20);
+    Race *race = make(2026, 0, 53, MAX_CARS);
     race_advance_laps(race, 2);
     int32_t laps_before = race->leader_laps;
     pitiq_fail_allocation_after(0);              /* every allocation from now on fails */
@@ -465,6 +487,7 @@ static void test_out_of_memory_mid_race_is_counted_not_fatal(void)
 int main(void)
 {
     UNITY_BEGIN();
+    RUN_TEST(test_2026_grid);
     RUN_TEST(test_sim1_same_seed_same_race);
     RUN_TEST(test_sim2_different_seeds_differ);
     RUN_TEST(test_sim3_sim4_standings_and_event_order);
