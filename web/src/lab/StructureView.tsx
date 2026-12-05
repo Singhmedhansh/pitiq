@@ -45,7 +45,7 @@ function LinearNodes({ state, highlight, label, sub, single, headLabel = 'head',
   const x = (i: number) => 20 + i * (w + gap);
   const width = x(nodes.length) + 40;
   return (
-    <div className="viz-scroll">
+    <div className="viz-scroll" tabIndex={0} role="region" aria-label="Structure diagram (scrolls sideways)">
       <svg width={width} height={single ? 130 : 170} role="img" aria-label={`${state.kind}: ${nodes.map(label).join(', ')}`}>
         <defs>
           <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--graphite-900)" /></marker>
@@ -207,7 +207,7 @@ function Heap({ state, highlight, config }: { state: Snapshot; highlight?: numbe
   };
   const label = (it: Snapshot) => (it.primary > 1e9 ? formatRaceClock(it.primary) : it.primary > 1e6 ? formatLapTime(it.primary) : String(it.primary));
   return (
-    <div className="viz-scroll">
+    <div className="viz-scroll" tabIndex={0} role="region" aria-label="Structure diagram (scrolls sideways)">
       <svg width={width} height={30 + levels * 62} role="img" aria-label={`${state.order} heap with ${items.length} items`}>
         {shown.map((_, i) => i > 0 && (() => { const a = pos(i), b = pos(Math.floor((i - 1) / 2)); return <line key={`e${i}`} x1={a.x} y1={a.y} x2={b.x} y2={b.y} stroke="var(--rule-strong)" />; })())}
         {shown.map((it, i) => {
@@ -268,7 +268,7 @@ function BinaryTree({ state, highlight, config }: { state: Snapshot; highlight?:
   const width = order * colW + 40, height = (maxDepth + 1) * 58 + 40;
   const xy = (id: number) => { const p = pos.get(id)!; return { x: 20 + p.x * colW + colW / 2, y: 30 + p.depth * 58 }; };
   return (
-    <div className="viz-scroll">
+    <div className="viz-scroll" tabIndex={0} role="region" aria-label="Structure diagram (scrolls sideways)">
       <svg width={width} height={height} role="img" aria-label={`${state.kind} with ${state.size} laps, height ${state.height}`}>
         {nodes.map((n) => [n.left, n.right].map((c) => (pos.has(c) && pos.has(n.id)) ? (() => { const a = xy(n.id), b = xy(c); return <line key={`${n.id}-${c}`} x1={a.x} y1={a.y} x2={b.x} y2={b.y} stroke="var(--rule-strong)" />; })() : null))}
         {nodes.filter((n) => pos.has(n.id)).map((n) => {
@@ -305,7 +305,7 @@ function NaryTreeView({ state, highlight }: { state: Snapshot; highlight?: numbe
   const colW = Math.max(26, Math.min(70, 1000 / Math.max(leaf, 1)));
   const width = leaf * colW + 40;
   return (
-    <div className="viz-scroll">
+    <div className="viz-scroll" tabIndex={0} role="region" aria-label="Structure diagram (scrolls sideways)">
       <svg width={width} height={(Math.max(...nodes.map((n) => n.depth), 0) + 1) * 70 + 30} role="img" aria-label={`N-ary tree with ${nodes.length} nodes`}>
         {nodes.filter((n) => n.parent >= 0 && pos.has(n.parent)).map((n) => { const a = pos.get(n.id)!, b = pos.get(n.parent)!; return <line key={`e${n.id}`} x1={20 + a.x * colW + colW / 2} y1={24 + a.y * 70} x2={20 + b.x * colW + colW / 2} y2={24 + b.y * 70} stroke="var(--rule-strong)" />; })}
         {nodes.map((n) => { const p = pos.get(n.id)!; return (
@@ -372,7 +372,7 @@ function AdjacencyList({ state }: { state: Snapshot }) {
 
 export function AdjacencyMatrix({ state, active }: { state: Snapshot; active?: number }) {
   return (
-    <div className="viz-scroll">
+    <div className="viz-scroll" tabIndex={0} role="region" aria-label="Structure diagram (scrolls sideways)">
       <table className="matrix">
         <thead><tr><th />{(state.rows as number[][]).map((_, j) => <th key={j}>{j}</th>)}</tr></thead>
         <tbody>

@@ -1,32 +1,25 @@
 [  2%] Built target unity
-[  3%] Building C object CMakeFiles/pitiq_core.dir/src/sim/race_engine.c.o
-[  5%] Building C object CMakeFiles/pitiq_core.dir/src/sim/lab_demos.c.o
-[  6%] Building C object CMakeFiles/pitiq_core.dir/src/bench/benchmarks.c.o
-[  7%] Building C object CMakeFiles/pitiq_core.dir/src/strategy/strategy_search.c.o
-[  9%] Linking C static library libpitiq_core.a
+[  3%] Building C object CMakeFiles/pitiq_core.dir/src/core/clock.c.o
+[  5%] Linking C static library libpitiq_core.a
 [ 59%] Built target pitiq_core
-[ 61%] Building C object CMakeFiles/pitiq.dir/cli/commands.c.o
+[ 61%] Linking C executable test_core
 [ 62%] Linking C executable test_editor
-[ 63%] Linking C executable test_core
+[ 63%] Building C object CMakeFiles/pitiq.dir/cli/commands.c.o
 [ 64%] Linking C executable test_graph_hash
-[ 67%] Built target test_graph_hash
-[ 70%] Built target test_editor
-[ 72%] Built target test_core
-[ 74%] Building C object CMakeFiles/pitiq.dir/cli/main.c.o
-[ 75%] Linking C executable test_heaps_sort
+[ 66%] Linking C executable pitiq
+[ 68%] Built target test_core
+[ 71%] Built target test_graph_hash
+[ 74%] Built target test_editor
 [ 76%] Linking C executable test_lists
-[ 77%] Building C object CMakeFiles/test_race.dir/tests/test_race.c.o
-[ 80%] Built target test_heaps_sort
-[ 83%] Built target test_lists
-[ 84%] Building C object CMakeFiles/pitiq.dir/cli/print_structures.c.o
-[ 85%] Linking C executable test_stacks_queues
-[ 87%] Building C object CMakeFiles/test_strategy.dir/tests/test_strategy.c.o
-[ 88%] Linking C executable test_race
-[ 90%] Built target test_stacks_queues
-[ 92%] Linking C executable test_trees
-[ 93%] Linking C executable pitiq
-[ 94%] Built target test_race
-[ 96%] Linking C executable test_strategy
-[ 98%] Built target test_trees
-[ 98%] Built target pitiq
+[ 75%] Linking C executable test_heaps_sort
+[ 79%] Built target pitiq
+[ 80%] Linking C executable test_race
+[ 81%] Linking C executable test_stacks_queues
+[ 84%] Built target test_lists
+[ 87%] Built target test_heaps_sort
+[ 89%] Built target test_race
+[ 90%] Linking C executable test_trees
+[ 92%] Linking C executable test_strategy
+[ 94%] Built target test_stacks_queues
+[ 97%] Built target test_trees
 [100%] Built target test_strategy

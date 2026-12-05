@@ -50,14 +50,13 @@ export function DriverPanel({ frame, config }: { frame: Frame; config: RaceConfi
         </div>
         <div>
           <h3 className="sub">Last {ordered.length} sector times <span className="note">circular queue, capacity {telemetry?.capacity}</span></h3>
-          <div className="sector-strip" role="list">
+          {sectorTimes.length === 0 ? <p className="note">No sectors yet.</p> : <div className="sector-strip" role="list">
             {ordered.map((slot, k) => slot && (
               <span key={k} role="listitem" className={`sector-chip s${slot.value + 1}`} title={`Sector ${slot.value + 1}`}>
                 <span className="s">S{slot.value + 1}</span>{formatSeconds(slot.timeUs, 2)}
               </span>
             ))}
-            {sectorTimes.length === 0 && <span className="note">No sectors yet.</span>}
-          </div>
+          </div>}
         </div>
         <div>
           <h3 className="sub">Pit stops <span className="note">singly linked list</span></h3>

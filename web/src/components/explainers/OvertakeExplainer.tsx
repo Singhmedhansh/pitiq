@@ -47,7 +47,7 @@ export function OvertakeExplainer() {
         <p className="note">Upper arrows are next, lower arrows are prev. Replayed from a deterministic scenario recorded by <code>dlist_swap_adjacent</code> in the C engine.</p>
       </>
     }>
-      <div className="viz-scroll"><svg viewBox={`0 0 ${width} 170`} className="explainer-svg wide" role="img" aria-label={`List order: ${order.current.map((id) => nodes.find((n) => n.id === id)?.code).join(', ')}`}>
+      <div className="viz-scroll" tabIndex={0} role="region" aria-label="Linked list diagram (scrolls sideways)"><svg viewBox={`0 0 ${width} 170`} className="explainer-svg wide" role="img" aria-label={`List order: ${order.current.map((id) => nodes.find((n) => n.id === id)?.code).join(', ')}`}>
         <defs>
           <marker id="ov-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--graphite-900)" /></marker>
         </defs>

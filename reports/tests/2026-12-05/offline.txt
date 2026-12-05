@@ -1,0 +1,9 @@
+service worker controlling page: true; cached files: 152
+PASS offline /: engine running in the hero
+PASS offline /race/: timing tower with 20 cars
+PASS offline /lab/: C source verified against engine
+PASS offline /circuits/: BFS ran in C
+PASS offline /strategy/: tree search ran in the strategy worker
+PASS offline /performance/: bench worker started
+PASS offline link navigation / -> /circuits/
+OFFLINE: ALL PASS

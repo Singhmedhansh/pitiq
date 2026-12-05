@@ -224,13 +224,30 @@ static void command_bench(int32_t count, char **words)
             }
             const char *t = json.text;
             int64_t a = json_number(t, "a", "medianNs"), b = json_number(t, "b", "medianNs");
-            printf("  n=%-6d A %12.3f us [%.3f-%.3f]  ops %-10" PRId64 " | B %12.3f us [%.3f-%.3f]  ops %-10" PRId64 " | A/B %.1fx\n",
-                   (int)bench_size((BenchCase)c, s, options.quick), (double)a / 1e3,
+            /* A/B below 1 means B is the slower one (the strategy search does far more
+               work than a fixed rule); print it as "B Nx slower" rather than "0.0x". */
+            char ratio[32];
+            if (a > 0 && b > 0 && a * 20 >= b * 19) {
+                snprintf(ratio, sizeof ratio, "A/B %.1fx", (double)a / (double)b);
+            } else if (a > 0 && b > 0) {
+                snprintf(ratio, sizeof ratio, "B %.0fx slower", (double)b / (double)a);
+            } else {
+                snprintf(ratio, sizeof ratio, "A/B -");
+            }
+            static const char *const CIRCUIT_NAMES[] = {"monza", "silverstone", "monaco"};
+            int32_t size = bench_size((BenchCase)c, s, options.quick);
+            if (c == BENCH_STRATEGY && size >= 0 && size < 3) {
+                printf("  %-8s", CIRCUIT_NAMES[size]);
+            } else {
+                printf("  n=%-6d", (int)size);
+            }
+            printf(" A %12.3f us [%.3f-%.3f]  ops %-10" PRId64 " | B %12.3f us [%.3f-%.3f]  ops %-10" PRId64 " | %s\n",
+                   (double)a / 1e3,
                    (double)json_number(t, "a", "q1Ns") / 1e3, (double)json_number(t, "a", "q3Ns") / 1e3,
                    json_number(t, "a", "comparisons") + json_number(t, "a", "nodeVisits") + json_number(t, "a", "elementMoves") + json_number(t, "a", "probes"),
                    (double)b / 1e3, (double)json_number(t, "b", "q1Ns") / 1e3, (double)json_number(t, "b", "q3Ns") / 1e3,
                    json_number(t, "b", "comparisons") + json_number(t, "b", "nodeVisits") + json_number(t, "b", "elementMoves") + json_number(t, "b", "probes"),
-                   b > 0 ? (double)a / (double)b : 0.0);
+                   ratio);
             if (c == BENCH_STRATEGY) {
                 int64_t fixed = json_number(t, NULL, "predictedA"), searched = json_number(t, NULL, "predictedB");
                 if (fixed > 0 && searched > 0) {

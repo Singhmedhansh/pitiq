@@ -43,7 +43,8 @@ for (let c = 0; c < circuits.length; c++) {
   }
 }
 const summary = { seeds, circuits, comparisons: compared, identical, failures: failures.length,
-  liveAllocationsAfter: e.api_live_allocations(), firstFailure: failures[0] ?? null };
+  liveAllocationsAfter: e.api_live_allocations(),
+  liveAllocationsNote: 'expected 1: the engine-owned JSON result buffer, created on first use and reused (not a leak)', firstFailure: failures[0] ?? null };
 console.log(JSON.stringify(summary, null, 2));
 if (outFile) writeFileSync(outFile, JSON.stringify(summary, null, 2));
 process.exit(failures.length === 0 ? 0 : 1);

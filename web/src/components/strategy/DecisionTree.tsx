@@ -83,7 +83,7 @@ export function DecisionTree({ nodes: allNodes, traversals, truncated }: { nodes
         ))}
       </ul>
       <div className="tree-scroll">
-        <svg width={width} height={height} role="img" aria-label={`Strategy decision tree with ${allNodes.length} nodes`}>
+        <svg width={width} height={height} role="group" aria-label={`Strategy decision tree with ${allNodes.length} nodes`}>
           {[...layout.positions.values()].map((l) => {
             const parent = layout.positions.get(l.node.parent);
             return parent ? <line key={`e${l.node.id}`} x1={px(parent)} y1={py(parent)} x2={px(l)} y2={py(l)} stroke={visited.has(l.node.id) ? 'var(--racing-red)' : 'var(--rule)'} strokeWidth={visited.has(l.node.id) ? 1.5 : 1} /> : null;

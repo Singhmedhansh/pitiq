@@ -30,10 +30,10 @@ export function TimingTower({ frame, config, selectedCar, onSelect, fastestCar }
           return (
             <motion.li key={car.id} layout={reduce ? false : 'position'} transition={{ duration: 0.24, ease: 'easeOut' }}
               className={`tower-row${car.id === selectedCar ? ' selected' : ''}${out ? ' out' : ''}`}>
-              <button onClick={() => onSelect(car.id)} aria-pressed={car.id === selectedCar} aria-label={`P${car.position} ${driver.name}`}>
+              <button onClick={() => onSelect(car.id)} aria-pressed={car.id === selectedCar}>
                 <span className="pos">{car.position}</span>
                 <span className={`team-bar${driver.teamId >= 8 ? ' hollow' : ''}`} style={{ '--team': team.colour } as React.CSSProperties} aria-hidden />
-                <span className="drv">{driver.code}</span>
+                <span className="drv">{driver.code}</span><span className="sr-only">{driver.name}</span>
                 <span className="gap num">{out ? 'Out' : car.inPitLane ? 'In pit' : gap}</span>
                 <span className="tyre"><CompoundBadge compound={car.compound} /><span className="age num">{car.tyreAge}</span></span>
                 <span className="stops num" title="Pit stops">{car.pitStops}</span>

@@ -96,7 +96,7 @@ Every car plans its race with the same strategy engine the Strategy Lab uses. At
 - Per-lap incident probability 1.2% (stored as parts per 2³²); an incident becomes a safety car 45% of the time, otherwise a VSC.
 - Safety car: 3–5 laps, no overtaking. The queue leader runs at 160 % of its lap time; cars further back keep racing pace until they are 0.8 s behind the car ahead, so the field compresses over a lap or two rather than instantly.
 - VSC: 1–3 laps, gaps frozen proportionally.
-- Each SC/VSC posts a strategy-recompute request.
+- Each SC/VSC (and each weather change) makes every running car re-plan immediately with the strategy search (`replan_all`); plan changes appear in the event log.
 
 ## 6. Weather
 

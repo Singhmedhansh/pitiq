@@ -5,13 +5,15 @@
   "description": "PitIQ web application: the C17 engine compiled to WebAssembly, with Next.js",
   "type": "module",
   "scripts": {
-    "prebuild": "node scripts/extract-source-regions.mjs && node scripts/check-wasm.mjs",
-    "dev": "node scripts/extract-source-regions.mjs && next dev",
+    "prebuild": "node scripts/extract-source-regions.mjs && node scripts/build-docs.mjs && node scripts/check-wasm.mjs",
+    "dev": "node scripts/extract-source-regions.mjs && node scripts/build-docs.mjs && next dev",
     "build": "next build && node scripts/generate-sw.mjs",
     "serve": "node scripts/serve.mjs",
     "test": "vitest run",
     "e2e": "playwright test",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "pretest": "node scripts/extract-source-regions.mjs",
+    "pree2e": "npm run build"
   },
   "dependencies": {
     "d3-scale": "4.0.3",

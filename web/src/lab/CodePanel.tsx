@@ -60,7 +60,7 @@ export function CodePanel({ sources, region, file, line, verified }: {
           {verified == null ? 'Checking source…' : verified ? 'Matches compiled engine' : 'Source differs from the engine'}
         </span>
       </div>
-      <div className="code">
+      <div className="code" tabIndex={0} role="region" aria-label={`Source code, ${view.name}`}>
         <ol aria-label={`C source of ${view.name}`}>
           {lines.map((text, index) => {
             const number = view.start + index;

@@ -1,0 +1,27 @@
+
+Running 12 tests using 1 worker
+
+  ✓   1 e2e/accuracy.spec.ts:4:1 › timing tower order equals the engine standings (doubly linked list) (7.0s)
+  ✓   2 e2e/accuracy.spec.ts:22:1 › circuit BFS visit order matches the C search and visits every vertex once (1.8s)
+  ✓   3 e2e/demo-path.spec.ts:4:1 › faculty demo path: race, safety car, strategy, lab trace, circuit BFS (2.6s)
+service worker controlling page: true; cached files: 152
+PASS offline /: engine running in the hero
+PASS offline /race/: timing tower with 20 cars
+PASS offline /lab/: C source verified against engine
+PASS offline /circuits/: BFS ran in C
+PASS offline /strategy/: tree search ran in the strategy worker
+PASS offline /performance/: bench worker started
+PASS offline link navigation / -> /circuits/
+OFFLINE: ALL PASS
+
+  ✓   4 e2e/offline.spec.ts:5:1 › every page works offline after one visit (4.3s)
+  ✓   5 e2e/pages.spec.ts:16:3 › / loads, runs the engine and has no serious accessibility violations (1.8s)
+  ✓   6 e2e/pages.spec.ts:16:3 › /race/ loads, runs the engine and has no serious accessibility violations (2.0s)
+  ✓   7 e2e/pages.spec.ts:16:3 › /strategy/ loads, runs the engine and has no serious accessibility violations (3.6s)
+  ✓   8 e2e/pages.spec.ts:16:3 › /lab/ loads, runs the engine and has no serious accessibility violations (2.0s)
+  ✓   9 e2e/pages.spec.ts:16:3 › /performance/ loads, runs the engine and has no serious accessibility violations (1.7s)
+  ✓  10 e2e/pages.spec.ts:16:3 › /circuits/ loads, runs the engine and has no serious accessibility violations (2.6s)
+  ✓  11 e2e/pages.spec.ts:16:3 › /docs/ loads, runs the engine and has no serious accessibility violations (1.7s)
+  ✓  12 e2e/pages.spec.ts:16:3 › /docs/report/ loads, runs the engine and has no serious accessibility violations (1.9s)
+
+  12 passed (34.4s)
