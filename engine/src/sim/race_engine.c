@@ -9,10 +9,10 @@
 #include <string.h>
 
 /* ------------------------------------------------------------------ */
-/* Fictional teams and drivers. Any resemblance to real teams or      */
-/* drivers is unintended; performance numbers are invented.           */
-/* ------------------------------------------------------------------ */
-
+/* 2026 F1 grid snapshot, 2026-12-05. Names and race numbers are real;
+ * all pace, skill and consistency parameters are synthetic, not ratings.
+ * Sources: https://www.formula1.com/en/drivers
+ * and the 2026 Brazilian Grand Prix starting grid for CAM (#51). */
 typedef struct TeamData {
     const char *code;
     const char *name;
@@ -28,35 +28,46 @@ typedef struct DriverData {
     int64_t     skill_us;
 } DriverData;
 
+/* Distinct team hues; driver codes also identify every marker. */
 static const TeamData TEAMS[TEAM_COUNT] = {
-    {"VRT", "Vantera Racing", "#257de0", 0},
-    {"HLC", "Halcyon Motorsport", "#f47230", 120000},
-    {"KST", "Kestrel GP", "#00b894", 220000},
-    {"ORB", "Orbis Racing", "#f2a600", 330000},
-    {"NVA", "Novara Corse", "#ee7fac", 430000},
-    {"TRD", "Tridente F1", "#008a17", 520000},
-    {"AXL", "Axial Racing", "#6a4ce2", 610000},
-    {"MER", "Meridian Motorsport", "#ec4647", 700000},
-    {"PLS", "Polaris Grand Prix", "#257de0", 790000},
-    {"SLT", "Saltire Racing", "#f47230", 880000},
+    {"RBR", "Red Bull Racing", "#3671C6", 0},
+    {"MCL", "McLaren", "#FF8000", 120000},
+    {"FER", "Ferrari", "#E80020", 220000},
+    {"MER", "Mercedes", "#00A19B", 330000},
+    {"AMR", "Aston Martin", "#229971", 430000},
+    {"WIL", "Williams", "#1868DB", 520000},
+    {"ALP", "Alpine", "#D75A9C", 610000},
+    {"RB", "Racing Bulls", "#6692FF", 700000},
+    {"HAS", "Haas F1 Team", "#737780", 790000},
+    {"AUD", "Audi", "#A62D4E", 880000},
+    {"CAD", "Cadillac", "#343C47", 960000},
 };
 
-/* Team colours: the validated 8-hue categorical palette (dataviz skill). Teams 9 and 10
-   reuse hues 1 and 2 and are drawn as hollow markers, and every car is labelled
-   with its driver code, so identity never relies on colour alone. */
-
-/* Ordered so that the first N drivers spread across the teams. */
+/* One driver per team first, then teammates: smaller custom grids spread
+ * across teams. Internal IDs remain dense, unrelated to race numbers. */
 static const DriverData DRIVERS[MAX_CARS] = {
-    {"VAR", "Mateo Varga", 4, 0, -150000},   {"BRE", "Lukas Brenner", 7, 1, -120000},
-    {"CAS", "Elio Castellan", 16, 2, -100000},{"DUA", "Rafael Duarte", 11, 3, -80000},
-    {"ARA", "Kenji Arata", 5, 4, -110000},   {"RIC", "Sofia Ricci", 12, 5, -60000},
-    {"HAL", "Oliver Hale", 3, 6, -90000},    {"SAL", "Diego Salas", 8, 7, -70000},
-    {"WEB", "Jonas Weber", 14, 8, -50000},   {"FOR", "Ewan Forsyth", 19, 9, -40000},
-    {"OKA", "Hana Okada", 22, 0, -60000},    {"NWO", "Amara Nwosu", 31, 1, -30000},
-    {"LIN", "Freya Lindqvist", 9, 2, -20000},{"MOR", "Ines Moreau", 27, 3, 0},
-    {"NOV", "Tomas Novak", 18, 4, 10000},    {"MEH", "Arjun Mehra", 44, 5, 20000},
-    {"PET", "Nadia Petrova", 29, 6, 30000},  {"BEN", "Chloe Bennett", 61, 7, 40000},
-    {"HAD", "Leila Haddad", 23, 8, 50000},   {"RAM", "Priya Raman", 77, 9, 60000},
+    {"VER", "Max Verstappen", 3, 0, -150000},
+    {"NOR", "Lando Norris", 1, 1, -120000},
+    {"LEC", "Charles Leclerc", 16, 2, -100000},
+    {"RUS", "George Russell", 63, 3, -80000},
+    {"ALO", "Fernando Alonso", 14, 4, -110000},
+    {"SAI", "Carlos Sainz", 55, 5, -60000},
+    {"GAS", "Pierre Gasly", 10, 6, -90000},
+    {"LAW", "Liam Lawson", 30, 7, -70000},
+    {"BEA", "Oliver Bearman", 87, 8, -50000},
+    {"HUL", "Nico Hulkenberg", 27, 9, -40000},
+    {"PER", "Sergio Perez", 11, 10, -30000},
+    {"HAD", "Isack Hadjar", 6, 0, -60000},
+    {"PIA", "Oscar Piastri", 81, 1, -30000},
+    {"HAM", "Lewis Hamilton", 44, 2, -20000},
+    {"ANT", "Kimi Antonelli", 12, 3, 0},
+    {"STR", "Lance Stroll", 18, 4, 10000},
+    {"ALB", "Alex Albon", 23, 5, 20000},
+    {"COL", "Franco Colapinto", 43, 6, 30000},
+    {"LIN", "Arvid Lindblad", 41, 7, 40000},
+    {"CAM", "Rafael Camara", 51, 8, 50000},
+    {"BOR", "Gabriel Bortoleto", 5, 9, 60000},
+    {"BOT", "Valtteri Bottas", 77, 10, 70000},
 };
 
 #define START_PENALTY_US 2500000      /* standing start, lap 1 */
