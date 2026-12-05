@@ -155,6 +155,17 @@ static void test_queue_random_operations_match_reference(void)
     simple_queue_destroy(&simple);
 }
 
+/* Review finding 5: a circular queue with capacity 0 used to divide by zero. */
+static void test_circular_queue_zero_capacity(void)
+{
+    CircularQueue q;
+    TEST_ASSERT_TRUE(circular_queue_create(&q, 4, CQ_OVERWRITE_OLDEST));
+    circular_queue_destroy(&q);
+    TEST_ASSERT_FALSE(circular_queue_enqueue(&q, queue_item_value(1, 0)));
+    QueueItem out;
+    TEST_ASSERT_FALSE(circular_queue_dequeue(&q, &out));
+}
+
 int main(void)
 {
     UNITY_BEGIN();
@@ -163,5 +174,6 @@ int main(void)
     RUN_TEST(test_simple_queue_fifo_and_false_full);
     RUN_TEST(test_circular_queue_wraps_and_modes);
     RUN_TEST(test_queue_random_operations_match_reference);
+    RUN_TEST(test_circular_queue_zero_capacity);
     return UNITY_END();
 }

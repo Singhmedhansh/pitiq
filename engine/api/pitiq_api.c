@@ -96,12 +96,21 @@ static JsonWriter *begin_result(void)
     return &result;
 }
 
+static const char OUT_OF_MEMORY[] = "{\"error\":\"out of memory\"}";
+
 static const char *finish_result(void)
 {
-    return result.failed ? "{\"error\":\"out of memory\"}" : result.text;
+    return result.failed ? OUT_OF_MEMORY : result.text;
 }
 
-EXPORT("api_result_length") int32_t api_result_length(void) { return result_ready ? (int32_t)result.length : 0; }
+/* Length of the text the last call returned (the fallback message too). */
+EXPORT("api_result_length") int32_t api_result_length(void)
+{
+    if (!result_ready) {
+        return 0;
+    }
+    return result.failed ? (int32_t)(sizeof OUT_OF_MEMORY - 1) : (int32_t)result.length;
+}
 EXPORT("api_alloc") void *api_alloc(int32_t bytes) { return pitiq_malloc((size_t)bytes); }
 EXPORT("api_free") void api_free(void *pointer) { pitiq_free(pointer); }
 EXPORT("api_version") int32_t api_version(void) { return 1; }
@@ -133,6 +142,7 @@ const char *api_source_hashes_json(void)
     for (int32_t i = 0; i < SOURCE_HASH_COUNT; i++) {
         json_key_string(out, SOURCE_HASHES[i].file, SOURCE_HASHES[i].sha256);
     }
+    json_key_string(out, "(headers and API)", PITIQ_BUILD_FINGERPRINT);
     json_end_object(out);
     return finish_result();
 }
@@ -432,8 +442,14 @@ static bool live_trace_ready = false;
 EXPORT("api_race_arm_trace")
 int32_t api_race_arm_trace(Race *race, int32_t which, int32_t car_id)
 {
+    /* Detach the previous trace from EVERY structure before destroying it:
+       a structure left pointing at it would record into freed memory, or
+       into the next capture under the wrong structure. Arming an unknown
+       structure (which < 0) therefore simply disarms. */
+    race_detach_traces(race);
     if (live_trace_ready) {
         trace_destroy(&live_trace);
+        live_trace_ready = false;
     }
     Driver *driver = (car_id >= 0 && car_id < race->car_count) ? &race->drivers[car_id] : &race->drivers[0];
     switch (which) {
@@ -462,7 +478,6 @@ int32_t api_race_arm_trace(Race *race, int32_t which, int32_t car_id)
         race->lap_avl.trace = &live_trace;
         break;
     default:
-        live_trace_ready = false;
         return 0;
     }
     live_trace_ready = true;

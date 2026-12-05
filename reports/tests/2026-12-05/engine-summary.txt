@@ -2,4 +2,4 @@ gcc    sanitize=OFF 100% tests passed, 0 tests failed out of 10
 clang  sanitize=OFF 100% tests passed, 0 tests failed out of 10
 gcc    sanitize=ON  100% tests passed, 0 tests failed out of 10
 clang  sanitize=ON  100% tests passed, 0 tests failed out of 10
-Unity test cases (gcc, plain): 70 run, 0 failures
+Unity test cases (gcc, plain): 86 run, 0 failures

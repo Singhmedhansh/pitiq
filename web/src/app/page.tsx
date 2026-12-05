@@ -22,7 +22,7 @@ const FAMILIES = [
 const PAGES = [
   { href: '/race/', title: 'Race Control', text: 'Watch a full race, call a safety car or rain, and inspect any car.' },
   { href: '/strategy/', title: 'Strategy Lab', text: 'Search the tree of pit-stop plans and edit one with undo and redo.' },
-  { href: '/lab/', title: 'DSA Laboratory', text: 'Step through every structure line by line, against its real C source.' },
+  { href: '/lab/', title: 'DSA Laboratory', text: 'Step through every structure, one C step at a time, against its real source.' },
   { href: '/performance/', title: 'Performance', text: 'Measure each structure against a simpler one, in your browser.' },
   { href: '/circuits/', title: 'Circuit Explorer', text: 'Breadth-first and depth-first search over each circuit graph.' },
   { href: '/docs/', title: 'Documentation', text: 'How it works, how to build it, and the academic report.' },
@@ -48,7 +48,7 @@ export default function OverviewPage() {
       <section className="hero" aria-labelledby="hero-title">
         <div className="hero-text">
           <h1 id="hero-title" className="hero-title">PitIQ</h1>
-          <p className="hero-lede">A Formula 1 race strategy simulator in which every decision is made by a data structure written in C, and every one of them can be opened up and watched.</p>
+          <p className="hero-lede">A Formula 1 race strategy simulator built on data structures written in C: each part of the race lives in the structure that suits it, and every one of them can be opened up and watched.</p>
           <div className="hero-actions">
             <Link className="button primary large" href="/race/">Open Race Control</Link>
             <Link className="button large" href="/lab/">Open the DSA Laboratory</Link>

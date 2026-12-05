@@ -20,6 +20,16 @@ for f in files:
     lines.append(f'    {{"{f.name}", "{hashlib.sha256(f.read_bytes()).hexdigest()}"}},')
 lines[4] = f"#define SOURCE_HASH_COUNT {len(files) - 1}"
 lines.append("};")
+# Fingerprint of everything else the WASM is built from: every header and the
+# API file (they cannot be checked per file above). web/scripts/check-wasm.mjs
+# recomputes it the same way and refuses a binary built from other sources.
+fingerprint = hashlib.sha256()
+for f in sorted(list((root / "include").rglob("*.h")) + list((root / "api").glob("*.c")),
+                key=lambda p: p.relative_to(root).as_posix()):
+    fingerprint.update(f.relative_to(root).as_posix().encode())
+    fingerprint.update(b"\0")
+    fingerprint.update(f.read_bytes())
+lines.append(f'#define PITIQ_BUILD_FINGERPRINT "{fingerprint.hexdigest()}"')
 lines.append("#endif")
 out = root / "generated" / "source_hashes.h"
 out.write_text("\n".join(lines) + "\n")

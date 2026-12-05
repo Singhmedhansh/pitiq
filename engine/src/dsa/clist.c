@@ -78,10 +78,11 @@ bool clist_delete_index(CList *list, int32_t index)
                 }
             }
             list->counters.pointer_writes++;
-            trace_step(list->trace, __FILE__, __LINE__, "Predecessor now skips the deleted node", previous->id, current->id);
+            list->size--;                    /* before the snapshot, so it shows the ring as it now is */
+            trace_step(list->trace, __FILE__, __LINE__, "Predecessor now skips the deleted node",
+                       list->last == NULL ? -1 : previous->id, current->id);
             pitiq_free(current);
             list->counters.frees++;
-            list->size--;
             return true;
         }
         previous = current;
@@ -123,14 +124,17 @@ bool clist_check(const CList *list)
     if (list->last == NULL) {
         return list->size == 0;
     }
-    const CListNode *node = list->last->next;
+    /* Walking from the first node, `last` must be reached at step size - 1
+       and not before, and one more step must return to the first node. */
+    const CListNode *first = list->last->next;
+    const CListNode *node = first;
     for (int32_t i = 0; i < list->size; i++) {
-        if (node == NULL) {
+        if (node == NULL || (node == list->last) != (i == list->size - 1)) {
             return false;
         }
         node = node->next;
     }
-    return node == list->last->next;         /* exactly size steps bring us back to the start */
+    return node == first;
 }
 
 void clist_to_json(const CList *list, JsonWriter *out)

@@ -24,6 +24,7 @@ void json_destroy(JsonWriter *writer)
     writer->text = NULL;
     writer->length = 0;
     writer->capacity = 0;
+    writer->failed = true;                   /* any later write is refused, not attempted */
 }
 
 void json_clear(JsonWriter *writer)
@@ -44,7 +45,7 @@ static void append(JsonWriter *writer, const char *characters, size_t count)
         return;
     }
     if (writer->length + count + 1 > writer->capacity) {
-        size_t new_capacity = writer->capacity * 2;
+        size_t new_capacity = writer->capacity > 0 ? writer->capacity * 2 : 256;
         while (writer->length + count + 1 > new_capacity) {
             new_capacity *= 2;
         }

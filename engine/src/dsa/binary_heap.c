@@ -89,7 +89,12 @@ static bool grow(BinaryHeap *heap)
     if (heap->max_capacity > 0 && heap->capacity >= heap->max_capacity) {
         return false;
     }
-    int32_t new_capacity = heap->capacity * 2;
+    if (heap->capacity > INT32_MAX / 2) {
+        return false;
+    }
+    /* A heap that was destroyed or never created has capacity 0: start at 16
+       (0 * 2 would stay 0 and the next write would overflow). */
+    int32_t new_capacity = heap->capacity > 0 ? heap->capacity * 2 : 16;
     if (heap->max_capacity > 0 && new_capacity > heap->max_capacity) {
         new_capacity = heap->max_capacity;
     }
@@ -200,6 +205,9 @@ bool binary_heap_replace_root(BinaryHeap *heap, HeapItem item)
 /* @lab:begin binary_heap_build */
 bool binary_heap_build(BinaryHeap *heap, const HeapItem *items, int32_t count)
 {
+    if (count < 0 || (count > 0 && items == NULL)) {
+        return false;
+    }
     while (heap->capacity < count) {
         if (!grow(heap)) {
             return false;

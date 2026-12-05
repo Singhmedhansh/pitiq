@@ -1,5 +1,6 @@
 /* STR tests: strategy search validity, branch-and-bound vs exhaustive, budgets, batches. */
 #include "unity.h"
+#include <stdio.h>
 #include "test_support.h"
 
 #include "pitiq/model/tyre_model.h"
@@ -315,12 +316,91 @@ static void test_fixed_baseline_is_legal_on_every_circuit(void)
             TEST_ASSERT_EQUAL_INT(spec->default_laps, plan.stints[plan.stint_count - 1].end_lap);
         }
     }
-    /* Where one stop fits, the baseline is exactly one stop at half distance. */
+    /* Where one stop fits, the baseline is one stop at (about) half distance:
+       53 laps -> the fresh hards run 26, the starting mediums 27. */
     StrategyInput monza = strategy_default_input();
     monza.model.race_laps = 53;
     StrategyPlan one = strategy_fixed_baseline(&monza);
     TEST_ASSERT_EQUAL_INT(2, one.stint_count);
-    TEST_ASSERT_EQUAL_INT(26, one.stints[0].end_lap);
+    TEST_ASSERT_EQUAL_INT(27, one.stints[0].end_lap);
+}
+
+/* Review (simulation) finding 3: mid-race and near the finish the baseline was
+   often illegal although legal plans existed. Now, on every real circuit, from
+   every lap and current tyre, the baseline is legal whenever the search can
+   find any legal plan at all. */
+static void test_fixed_baseline_legal_whenever_a_legal_plan_exists(void)
+{
+    for (int32_t id = 0; id < CIRCUIT_COUNT; id++) {
+        const CircuitSpec *spec = circuit_spec(id);
+        for (int32_t done = 1; done < spec->default_laps; done += 2) {
+            for (int32_t c = 0; c < COMPOUND_COUNT; c++) {
+                StrategyInput input = strategy_default_input();
+                input.model.base_lap_us = spec->base_lap_us;
+                input.model.abrasiveness_permille = spec->abrasiveness_permille;
+                input.model.race_laps = spec->default_laps;
+                input.model.pit_lane_us = spec->pit_lane_us;
+                input.laps_done = done;
+                input.current_compound = (Compound)c;
+                input.current_age = done < 4 ? done : 4;
+                input.compounds_used_mask = (int32_t)(1u << (unsigned)c);
+                input.node_budget = 200000;
+                StrategyPlan plan = strategy_fixed_baseline(&input);
+                bool baseline_legal = strategy_evaluate_plan(&input, &plan, NULL) >= 0;
+                StrategySearch search;
+                TEST_ASSERT_TRUE(strategy_search_begin(&search, &input));
+                strategy_search_run(&search);
+                bool any_legal = search.top.size > 0;
+                strategy_search_end(&search);
+                if (any_legal && !baseline_legal) {
+                    char message[96];
+                    snprintf(message, sizeof message, "%s, %d laps done, compound %d", spec->key, (int)done, (int)c);
+                    TEST_FAIL_MESSAGE(message);
+                }
+            }
+        }
+    }
+}
+
+/* Review (simulation) finding 2: plans with laps past the finish were read out
+   of bounds before being rejected. They are now refused first. */
+static void test_evaluate_rejects_out_of_range_laps(void)
+{
+    StrategyInput input = strategy_default_input();
+    input.model.race_laps = 10;
+    StrategyPlan plan = strategy_plan_empty(0, 0);
+    strategy_plan_add_stint(&plan, COMPOUND_MEDIUM, 5);
+    strategy_plan_add_stint(&plan, COMPOUND_HARD, 11);     /* past the finish */
+    TEST_ASSERT_EQUAL_INT64(-1, strategy_evaluate_plan(&input, &plan, NULL));
+    StrategyPlan backwards = strategy_plan_empty(0, 0);
+    strategy_plan_add_stint(&backwards, COMPOUND_MEDIUM, 6);
+    strategy_plan_add_stint(&backwards, COMPOUND_HARD, 4);  /* ends before it starts */
+    TEST_ASSERT_EQUAL_INT64(-1, strategy_evaluate_plan(&input, &backwards, NULL));
+    StrategyPlan wrong_start = strategy_plan_empty(3, 0);   /* does not start at laps_done */
+    strategy_plan_add_stint(&wrong_start, COMPOUND_MEDIUM, 6);
+    strategy_plan_add_stint(&wrong_start, COMPOUND_HARD, 10);
+    TEST_ASSERT_EQUAL_INT64(-1, strategy_evaluate_plan(&input, &wrong_start, NULL));
+}
+
+/* Review (simulation) finding 8: a zero budget still makes progress (a caller's
+   step loop must end). Also: results come out sorted by predicted time. */
+static void test_step_zero_progresses_and_ties_follow_discovery(void)
+{
+    StrategyInput input = strategy_default_input();
+    input.model.race_laps = 20;
+    input.top_k = 10;
+    StrategySearch search;
+    TEST_ASSERT_TRUE(strategy_search_begin(&search, &input));
+    int64_t before = search.nodes_generated;
+    strategy_search_step(&search, 0);
+    TEST_ASSERT_TRUE(search.nodes_generated > before || search.status != SEARCH_RUNNING);
+    strategy_search_run(&search);
+    RankedStrategy ranked[10];
+    int32_t found = strategy_search_results(&search, ranked, 10);
+    for (int32_t i = 1; i < found; i++) {
+        TEST_ASSERT_TRUE(ranked[i - 1].predicted_us <= ranked[i].predicted_us);
+    }
+    strategy_search_end(&search);
 }
 
 int main(void)
@@ -337,5 +417,8 @@ int main(void)
     RUN_TEST(test_display_tree_and_json);
     RUN_TEST(test_invalid_inputs_are_refused);
     RUN_TEST(test_fixed_baseline_is_legal_on_every_circuit);
+    RUN_TEST(test_fixed_baseline_legal_whenever_a_legal_plan_exists);
+    RUN_TEST(test_evaluate_rejects_out_of_range_laps);
+    RUN_TEST(test_step_zero_progresses_and_ties_follow_discovery);
     return UNITY_END();
 }

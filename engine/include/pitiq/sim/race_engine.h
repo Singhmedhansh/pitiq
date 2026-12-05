@@ -109,6 +109,7 @@ typedef struct Race {
     Pcg32          rng_weather;
     Pcg32          rng_pit;
     Pcg32          rng_strategy;
+    Pcg32          rng_retirement;  /* own stream: switching retirements off must not move safety cars */
     int64_t        clock_us;
     int32_t        leader_laps;
     Weather        weather;
@@ -131,6 +132,7 @@ typedef struct Race {
     int32_t        strategy_searches;
     int64_t        strategy_nodes;
     int32_t        outbox_dropped;
+    int32_t        lap_index_dropped;         /* lap-index inserts lost to out-of-memory */
     Trace         *armed_trace;               /* DSA Lab: one structure traced for one operation */
 } Race;
 
@@ -157,6 +159,7 @@ int64_t race_gap_to_leader_us(const Race *race, const Driver *driver);  /* -1 if
 int64_t race_interval_us(const Race *race, const Driver *driver);       /* -1 if no car ahead in reach */
 int32_t race_laps_down(const Race *race, const Driver *driver);
 StrategyInput race_strategy_input(const Race *race, const Driver *driver);
+void       race_detach_traces(Race *race);        /* DSA Lab: no structure keeps a trace pointer */
 bool    race_set_plan(Race *race, int32_t car_id, const StrategyPlan *plan);
 int32_t race_drain_outbox(Race *race, int32_t *out_log_indices, int32_t capacity);
 

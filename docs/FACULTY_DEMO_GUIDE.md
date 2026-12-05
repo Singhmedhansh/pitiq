@@ -14,7 +14,7 @@ A 10-minute walkthrough that shows every syllabus unit working inside one runnin
 
 Open `/`. The race is already running.
 - **Point at the running order beside the map.** "This list is a doubly linked list in C. When a car passes another, two adjacent nodes are swapped with six pointer writes, O(1)."
-- **Scroll to the first explainer and press Play.** The six pointer writes appear one at a time. The caption names the C file and line for each step.
+- **Scroll to the first explainer and press Play.** The six pointer writes appear in three steps of two writes each. The caption names the C file and line for each step.
 - **Second explainer.** "Every future event waits in a binary min-heap ordered by time. The root is always the next thing to happen."
 
 ## 2. Race Control: two minutes (Units I, II, III)
@@ -27,7 +27,7 @@ Open **Race Control**.
    - the latest sector times: a **circular queue** of capacity 12, where the oldest is overwritten.
 
    The lap chart is read from the **AVL tree** lap index (in-order).
-4. Optional: press **Rain**. Cars on dry tyres lose time and pit for a change.
+4. Optional: press **Rain**. Every car loses about 9 s a lap and re-plans its stops. Wet tyres are not modelled, so nobody changes to them; say so if asked.
 
 ## 3. Strategy Lab: two minutes (Unit IV)
 
@@ -59,7 +59,7 @@ Open **Circuit Explorer**.
 
 Open **Performance** and press **Run all benchmarks**. Quick mode finishes in a few seconds.
 - Each card compares a simpler structure (A) against the chosen one (B). It reports the median and interquartile range, exact operation counts, and a check that both returned the same answer.
-- Point out the honest result: linear vs circular queue shows **no measurable difference** at these sizes. The page explains why.
+- Point out the honest result: linear vs circular queue shows **no consistent difference** at these sizes. The page explains why.
 
 ## 7. Native fallback: 30 seconds
 
@@ -69,7 +69,7 @@ In the terminal:
 pitiq> race laps 20; standings; events heap; strategy VAR top 3
 ```
 
-Same engine, same seed, same numbers as the browser.
+Same engine and seed. At the same point the race state is identical to the browser's. Strategy results match when the search settings match: the CLI defaults to every lap and a 2,000,000-node budget, the Strategy Lab to every second lap and 500,000 nodes.
 
 ---
 

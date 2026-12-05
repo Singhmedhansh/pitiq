@@ -69,7 +69,7 @@ export const CATALOG: LabEntry[] = [
   },
   {
     id: 'heap', unit: 'Unit V', title: 'Binary heap and heap sort', variants: 'binary_heap.c (min and max), sort.c',
-    purpose: 'A min-heap orders race events; a bounded max-heap of capacity K keeps the K fastest strategies with the slowest kept one at the root; heap sort orders the grid and the final classification.',
+    purpose: 'A min-heap orders race events; a bounded max-heap of capacity K keeps the K fastest strategies with the slowest kept one at the root; heap sort orders the starting grid, the kept strategies and the benchmark timing samples.',
     live: [{ which: LIVE.events, label: 'Event heap as a tree' }],
     demos: ['heap_sort', 'priority_queue'], regions: ['heap_sort', 'binary_heap_build', 'strategy_offer', 'binary_heap_sift_down'],
     complexity: [{ operation: 'Build heap (bottom-up)', time: 'O(n)' }, { operation: 'Insert / extract', time: 'O(log n)' }, { operation: 'Top-K offer (bounded max-heap)', time: 'O(log K), O(1) if rejected' }, { operation: 'Heap sort', time: 'O(n log n)', space: 'O(1) extra' }],

@@ -6,7 +6,8 @@ import { readFile, stat } from 'node:fs/promises';
 import { extname, join, normalize } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const root = fileURLToPath(new URL('../out/', import.meta.url));
+// OUT_DIR lets tests serve a copy of the build (e.g. to simulate a redeploy).
+const root = process.env.OUT_DIR ? (process.env.OUT_DIR.endsWith('/') ? process.env.OUT_DIR : process.env.OUT_DIR + '/') : fileURLToPath(new URL('../out/', import.meta.url));
 const port = Number(process.argv[2] || process.env.PORT || 4173);
 const types = {
   '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css',

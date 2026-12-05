@@ -27,6 +27,10 @@ bool chained_hash_create(ChainedHash *table, int32_t bucket_count)
     counters_reset(&table->counters);
     table->trace = NULL;
     table->bucket_count = 0;
+    table->buckets = NULL;
+    if (bucket_count <= 0) {
+        return false;                        /* "% bucket_count" needs at least one bucket */
+    }
     table->buckets = pitiq_calloc((size_t)bucket_count, sizeof(ChainEntry *));
     if (table->buckets == NULL) {
         return false;
@@ -61,6 +65,9 @@ static int32_t bucket_of(const ChainedHash *table, const char *key, int32_t buck
 /* Doubles the bucket array and moves every entry to its new bucket. */
 static bool rehash(ChainedHash *table)
 {
+    if (table->bucket_count > INT32_MAX / 2) {
+        return false;
+    }
     int32_t new_count = table->bucket_count * 2;
     ChainEntry **new_buckets = pitiq_calloc((size_t)new_count, sizeof(ChainEntry *));
     if (new_buckets == NULL) {
@@ -87,6 +94,12 @@ static bool rehash(ChainedHash *table)
 /* @lab:begin chained_hash_insert */
 bool chained_hash_insert(ChainedHash *table, const char *key, struct Driver *driver)
 {
+    if (key == NULL || strlen(key) >= HASH_KEY_LENGTH) {
+        return false;                          /* keys are stored in HASH_KEY_LENGTH - 1 chars */
+    }
+    if (table->bucket_count == 0) {
+        return false;                        /* destroyed or never created */
+    }
     int32_t bucket = bucket_of(table, key, table->bucket_count);
     trace_step(table->trace, __FILE__, __LINE__, "hash(key) % bucket_count chooses the bucket", bucket, -1);
     for (ChainEntry *entry = table->buckets[bucket]; entry != NULL; entry = entry->next) {
@@ -125,6 +138,12 @@ bool chained_hash_insert(ChainedHash *table, const char *key, struct Driver *dri
 /* @lab:begin chained_hash_find */
 struct Driver *chained_hash_find(ChainedHash *table, const char *key)
 {
+    if (key == NULL || strlen(key) >= HASH_KEY_LENGTH) {
+        return NULL;                          /* keys are stored in HASH_KEY_LENGTH - 1 chars */
+    }
+    if (table->bucket_count == 0) {
+        return NULL;
+    }
     int32_t bucket = bucket_of(table, key, table->bucket_count);
     trace_step(table->trace, __FILE__, __LINE__, "Go straight to the key's bucket", bucket, -1);
     for (ChainEntry *entry = table->buckets[bucket]; entry != NULL; entry = entry->next) {
@@ -141,6 +160,12 @@ struct Driver *chained_hash_find(ChainedHash *table, const char *key)
 
 bool chained_hash_erase(ChainedHash *table, const char *key)
 {
+    if (key == NULL || strlen(key) >= HASH_KEY_LENGTH) {
+        return false;                          /* keys are stored in HASH_KEY_LENGTH - 1 chars */
+    }
+    if (table->bucket_count == 0) {
+        return false;
+    }
     int32_t bucket = bucket_of(table, key, table->bucket_count);
     ChainEntry *previous = NULL;
     for (ChainEntry *entry = table->buckets[bucket]; entry != NULL; entry = entry->next) {

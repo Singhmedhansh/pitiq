@@ -5,6 +5,8 @@
 #include "pitiq/adt/driver.h"
 #include "pitiq/core/memory.h"
 #include "pitiq/dsa/clist.h"
+#include "pitiq/core/trace.h"
+#include "pitiq/core/json_writer.h"
 #include "pitiq/dsa/dlist.h"
 #include "pitiq/dsa/slist.h"
 
@@ -322,6 +324,70 @@ static void test_clist_allocation_failure_and_reset(void)
     clist_destroy(&list);
 }
 
+/* Review finding 7: the delete snapshot showed a node twice (size not yet
+   decremented) and crashed when deleting the only node. */
+/* Review finding 16: clist_check passed a 1-node ring claiming size 3. */
+static void test_clist_check_detects_wrong_size(void)
+{
+    CList list;
+    clist_init(&list);
+    TEST_ASSERT_TRUE(clist_append(&list, sector(0)));
+    TEST_ASSERT_TRUE(clist_check(&list));
+    list.size = 3;                               /* corrupt the count */
+    TEST_ASSERT_FALSE(clist_check(&list));
+    list.size = 1;
+    clist_destroy(&list);
+}
+
+static void test_clist_delete_snapshot_matches_ring(void)
+{
+    CList list;
+    clist_init(&list);
+    Trace trace;
+    trace_init(&trace, clist_snapshot, &list, 50);
+    for (int i = 0; i < 4; i++) {
+        clist_append(&list, sector(i));
+    }
+    list.trace = &trace;
+    TEST_ASSERT_TRUE(clist_delete_index(&list, 1));
+    const char *last = trace.steps[trace.count - 1].state_json;
+    TEST_ASSERT_NOT_NULL(strstr(last, "\"size\":3"));
+    /* S1 (index 0) must appear exactly once in the snapshot of 3 nodes. */
+    int s0 = 0;
+    for (const char *p = last; (p = strstr(p, "\"index\":0")) != NULL; p++) {
+        s0++;
+    }
+    TEST_ASSERT_EQUAL_INT(1, s0);
+    list.trace = NULL;
+    clist_destroy(&list);
+    clist_init(&list);
+    clist_append(&list, sector(7));
+    trace_clear(&trace);
+    list.trace = &trace;
+    TEST_ASSERT_TRUE(clist_delete_index(&list, 7));          /* only node: used to crash */
+    TEST_ASSERT_EQUAL_INT32(0, list.size);
+    trace_destroy(&trace);
+    clist_destroy(&list);
+}
+
+/* Review finding 14: snapshots of long lists say they are truncated. */
+static void test_dlist_snapshot_reports_truncation(void)
+{
+    static Driver many[70];
+    DList list;
+    dlist_init(&list);
+    for (int i = 0; i < 70; i++) {
+        many[i].id = i;
+        TEST_ASSERT_NOT_NULL(dlist_push_back(&list, &many[i]));
+    }
+    JsonWriter w;
+    TEST_ASSERT_TRUE(json_init(&w));
+    dlist_to_json(&list, &w);
+    TEST_ASSERT_NOT_NULL(strstr(w.text, "\"truncated\":true"));
+    json_destroy(&w);
+    dlist_destroy(&list);
+}
+
 int main(void)
 {
     UNITY_BEGIN();
@@ -337,5 +403,8 @@ int main(void)
     RUN_TEST(test_dlist_allocation_failure);
     RUN_TEST(test_clist_ring_properties);
     RUN_TEST(test_clist_allocation_failure_and_reset);
+    RUN_TEST(test_clist_delete_snapshot_matches_ring);
+    RUN_TEST(test_dlist_snapshot_reports_truncation);
+    RUN_TEST(test_clist_check_detects_wrong_size);
     return UNITY_END();
 }

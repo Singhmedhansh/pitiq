@@ -229,6 +229,102 @@ static void test_open_hash_probing_tombstones_and_resize(void)
     open_hash_destroy(&table);
 }
 
+/* Review findings 1, 4, 9, 10, 12: graph input that used to overflow buffers. */
+static void test_graph_rejects_bad_edges_and_guards_bounds(void)
+{
+    GraphList g;
+    TEST_ASSERT_TRUE(graph_list_create(&g, 4));
+    for (int i = 0; i < 2; i++) {
+        graph_list_add_vertex(&g, "v", VERTEX_TRACK, 0, 0);
+    }
+    TEST_ASSERT_TRUE(graph_list_add_edge(&g, 0, 1, 10, EDGE_TRACK));
+    /* Parallel edges used to make out-degree > V and overflow the neighbour buffer. */
+    TEST_ASSERT_FALSE(graph_list_add_edge(&g, 0, 1, 20, EDGE_TRACK));
+    TEST_ASSERT_FALSE(graph_list_add_edge(&g, 0, 1, 10, EDGE_PIT_LANE));
+    TEST_ASSERT_EQUAL_INT32(1, g.edge_count);
+    /* A zero-length edge means "no edge" in the matrix; both forms must agree. */
+    TEST_ASSERT_FALSE(graph_list_add_edge(&g, 1, 0, 0, EDGE_TRACK));
+    TEST_ASSERT_FALSE(graph_list_add_edge(&g, 1, 0, -5, EDGE_TRACK));
+
+    SearchResult r;
+    TEST_ASSERT_TRUE(search_result_create(&r, g.vertex_count));
+    TEST_ASSERT_TRUE(graph_dfs_list(&g, 0, &r));
+    TEST_ASSERT_EQUAL_INT32(2, r.visited_count);
+    search_result_destroy(&r);
+    /* graph_reachable with an out-of-range target used to read past the result. */
+    TEST_ASSERT_TRUE(graph_reachable(&g, 0, 1));
+    TEST_ASSERT_FALSE(graph_reachable(&g, 0, 5));
+    TEST_ASSERT_FALSE(graph_reachable(&g, 0, -1));
+    /* A result array smaller than the graph is refused, not overrun. */
+    SearchResult small;
+    TEST_ASSERT_TRUE(search_result_create(&small, 1));
+    TEST_ASSERT_FALSE(graph_bfs_list(&g, 0, &small));
+    TEST_ASSERT_FALSE(graph_dfs_list(&g, 0, &small));
+    search_result_destroy(&small);
+    graph_list_destroy(&g);
+}
+
+/* Review finding 9: the DFS stack is E + 1 items, not V * V. On a 20,000-vertex
+   path the old sizing asked for 20,000^2 x 88 bytes (35 GB) and failed. */
+static void test_dfs_memory_is_linear_in_edges(void)
+{
+    enum { N = 20000 };
+    GraphList g;
+    TEST_ASSERT_TRUE(graph_list_create(&g, N));
+    for (int i = 0; i < N; i++) {
+        graph_list_add_vertex(&g, "v", VERTEX_TRACK, 0, 0);
+    }
+    for (int i = 0; i + 1 < N; i++) {
+        TEST_ASSERT_TRUE(graph_list_add_edge(&g, i, i + 1, 1, EDGE_TRACK));
+    }
+    SearchResult r;
+    TEST_ASSERT_TRUE(search_result_create(&r, N));
+    TEST_ASSERT_TRUE(graph_dfs_list(&g, 0, &r));
+    TEST_ASSERT_EQUAL_INT32(N, r.visited_count);
+    TEST_ASSERT_EQUAL_INT32(N - 1, r.order[N - 1]);
+    search_result_destroy(&r);
+    graph_list_destroy(&g);
+}
+
+/* Review findings 5, 6, 8: hash tables with no buckets, churn, and long keys. */
+static void test_hash_tables_edge_cases(void)
+{
+    ChainedHash ch;
+    OpenHash oh;
+    TEST_ASSERT_FALSE(chained_hash_create(&ch, 0));     /* used to "succeed", then divide by zero */
+    TEST_ASSERT_FALSE(chained_hash_create(&ch, -3));
+    TEST_ASSERT_FALSE(open_hash_create(&oh, 0));
+    TEST_ASSERT_FALSE(open_hash_insert(&oh, "VAR", NULL));
+    TEST_ASSERT_NULL(open_hash_find(&oh, "VAR"));
+
+    /* Insert/erase churn must not grow the table without bound. */
+    TEST_ASSERT_TRUE(open_hash_create(&oh, 8));
+    char key[8];
+    for (int i = 0; i < 100000; i++) {
+        snprintf(key, sizeof key, "K%d", i % 100000);
+        TEST_ASSERT_TRUE(open_hash_insert(&oh, key, NULL));
+        TEST_ASSERT_TRUE(open_hash_erase(&oh, key));
+    }
+    TEST_ASSERT_EQUAL_INT32(0, oh.size);
+    TEST_ASSERT_TRUE_MESSAGE(oh.capacity <= 16, "open hash grew under churn");
+    TEST_ASSERT_TRUE(open_hash_check(&oh));
+
+    /* Keys longer than HASH_KEY_LENGTH - 1 are refused rather than stored truncated. */
+    TEST_ASSERT_FALSE(open_hash_insert(&oh, "ABCDEFGHIJ", NULL));
+    TEST_ASSERT_TRUE(open_hash_insert(&oh, "ABCDEFG", NULL));
+    TEST_ASSERT_NULL(open_hash_find(&oh, "ABCDEFGHIJ"));
+    TEST_ASSERT_TRUE(open_hash_check(&oh));
+    open_hash_destroy(&oh);
+    TEST_ASSERT_FALSE(open_hash_insert(&oh, "VAR", NULL));   /* after destroy */
+
+    TEST_ASSERT_TRUE(chained_hash_create(&ch, 4));
+    TEST_ASSERT_FALSE(chained_hash_insert(&ch, "ABCDEFGHIJ", NULL));
+    TEST_ASSERT_EQUAL_INT32(0, ch.size);
+    TEST_ASSERT_TRUE(chained_hash_check(&ch));
+    chained_hash_destroy(&ch);
+    TEST_ASSERT_FALSE(chained_hash_insert(&ch, "VAR", NULL));  /* after destroy */
+}
+
 int main(void)
 {
     UNITY_BEGIN();
@@ -237,5 +333,8 @@ int main(void)
     RUN_TEST(test_graph_allocation_failures);
     RUN_TEST(test_chained_hash_rehash_and_forced_collisions);
     RUN_TEST(test_open_hash_probing_tombstones_and_resize);
+    RUN_TEST(test_graph_rejects_bad_edges_and_guards_bounds);
+    RUN_TEST(test_dfs_memory_is_linear_in_edges);
+    RUN_TEST(test_hash_tables_edge_cases);
     return UNITY_END();
 }

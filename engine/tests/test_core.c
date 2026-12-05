@@ -161,6 +161,19 @@ static void test_trace_records_steps_and_snapshots(void)
     trace_destroy(&t);
 }
 
+/* Review finding 11: writing after json_destroy used to loop forever. */
+static void test_json_writer_after_destroy(void)
+{
+    JsonWriter w;
+    TEST_ASSERT_TRUE(json_init(&w));
+    json_destroy(&w);
+    json_begin_object(&w);
+    json_key_int(&w, "x", 1);
+    json_end_object(&w);
+    TEST_ASSERT_TRUE(w.failed);
+    json_destroy(&w);
+}
+
 int main(void)
 {
     UNITY_BEGIN();
@@ -170,5 +183,6 @@ int main(void)
     RUN_TEST(test_json_writer_grows_and_reports_failure);
     RUN_TEST(test_pcg32_reference_values_and_ranges);
     RUN_TEST(test_trace_records_steps_and_snapshots);
+    RUN_TEST(test_json_writer_after_destroy);
     return UNITY_END();
 }

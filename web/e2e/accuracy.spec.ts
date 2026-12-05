@@ -12,7 +12,7 @@ test('timing tower order equals the engine standings (doubly linked list)', asyn
   await page.waitForTimeout(500);
   const shown = await page.locator('.tower-list li .drv').allTextContents();
   // Client-side navigation keeps the same race (RaceProvider lives in the layout).
-  await page.locator('nav').getByRole('link', { name: 'DSA Laboratory' }).click();
+  await page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'DSA Laboratory' }).click();
   await page.locator('.lab-index button', { hasText: 'Doubly linked list' }).first().click();
   await expect(page.locator('.viz-panel svg .node-label').first()).toBeVisible();
   const labels = (await page.locator('.viz-panel svg .node-label').allTextContents()).map((s) => s.trim());

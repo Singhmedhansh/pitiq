@@ -72,11 +72,28 @@ static int32_t neighbours_matrix(const GraphMatrix *matrix, int32_t v, int32_t *
 }
 /* @lab:end */
 
+/* Number of edges, for sizing the DFS stack: every push after the first
+   follows a distinct edge, so E + 1 slots are always enough. */
+static int32_t edge_total(const GraphList *graph, const GraphMatrix *matrix, int32_t vertex_count)
+{
+    if (graph != NULL) {
+        return graph->edge_count;
+    }
+    int32_t edges = 0;
+    for (int64_t cell = 0; cell < (int64_t)vertex_count * vertex_count; cell++) {
+        edges += matrix->weights[cell] != 0;
+    }
+    return edges;
+}
+
 /* @lab:begin graph_bfs */
 static bool bfs(const GraphList *graph, const GraphMatrix *matrix, int32_t vertex_count,
                 int32_t start, SearchResult *result)
 {
     SimpleQueue queue;
+    if (result->vertex_count < vertex_count) {
+        return false;                          /* result arrays too small for this graph */
+    }
     int32_t *neighbours = pitiq_malloc(sizeof(int32_t) * (size_t)vertex_count);
     if (neighbours == NULL || !simple_queue_create(&queue, vertex_count)) {
         pitiq_free(neighbours);
@@ -115,11 +132,15 @@ static bool dfs(const GraphList *graph, const GraphMatrix *matrix, int32_t verte
                 int32_t start, SearchResult *result)
 {
     ArrayStack stack;
+    if (result->vertex_count < vertex_count) {
+        return false;                          /* result arrays too small for this graph */
+    }
     int32_t *neighbours = pitiq_malloc(sizeof(int32_t) * (size_t)vertex_count);
     bool *visited = pitiq_calloc((size_t)vertex_count, sizeof(bool));
-    /* Each vertex can be pushed once per incoming edge: E <= V*V. */
+    /* A vertex can be pushed once per incoming edge, so the stack never holds
+       more than E + 1 items: O(V + E) space in all. */
     if (neighbours == NULL || visited == NULL ||
-        !array_stack_create(&stack, vertex_count * vertex_count + 1)) {
+        !array_stack_create(&stack, edge_total(graph, matrix, vertex_count) + 1)) {
         pitiq_free(neighbours);
         pitiq_free(visited);
         return false;
@@ -183,6 +204,9 @@ bool graph_dfs_matrix(const GraphMatrix *matrix, int32_t start, SearchResult *re
 
 bool graph_reachable(const GraphList *graph, int32_t from, int32_t to)
 {
+    if (to < 0 || to >= graph->vertex_count) {
+        return false;
+    }
     SearchResult result;
     if (!search_result_create(&result, graph->vertex_count)) {
         return false;

@@ -44,6 +44,9 @@ bool circular_queue_is_full(const CircularQueue *queue) { return queue->count ==
 /* @lab:begin circular_queue_enqueue */
 bool circular_queue_enqueue(CircularQueue *queue, QueueItem item)
 {
+    if (queue->capacity <= 0) {
+        return false;                        /* destroyed or never created: nothing to wrap round */
+    }
     if (queue->count == queue->capacity) {
         if (queue->mode == CQ_REJECT_WHEN_FULL) {
             trace_step(queue->trace, __FILE__, __LINE__, "Every slot is used: enqueue refused", -1, -1);

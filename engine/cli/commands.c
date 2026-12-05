@@ -164,6 +164,8 @@ static void command_strategy(Session *session, int32_t count, char **words)
         strategy_plan_describe(&fixed, description, (int32_t)sizeof description);
         printf("  fixed-rule baseline %s: %+.3f s vs recommended\n", description,
                (double)(fixed_time - ranked[0].predicted_us) / 1e6);
+    } else if (fixed_time < 0) {
+        printf("  fixed-rule baseline: no legal plan from this state (equal stints do not fit the tyre rules)\n");
     }
     printf("  (format: compound-endlap, e.g. M-22 H-53 = mediums to lap 22, hards to the finish)\n");
     strategy_search_end(&search);
@@ -227,7 +229,7 @@ static void command_bench(int32_t count, char **words)
             /* A/B below 1 means B is the slower one (the strategy search does far more
                work than a fixed rule); print it as "B Nx slower" rather than "0.0x". */
             char ratio[32];
-            if (a > 0 && b > 0 && a * 20 >= b * 19) {
+            if (a > 0 && b > 0 && a * 2 >= b) {          /* A/B >= 0.5: show it as a plain ratio */
                 snprintf(ratio, sizeof ratio, "A/B %.1fx", (double)a / (double)b);
             } else if (a > 0 && b > 0) {
                 snprintf(ratio, sizeof ratio, "B %.0fx slower", (double)b / (double)a);

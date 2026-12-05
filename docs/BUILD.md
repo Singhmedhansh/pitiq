@@ -94,7 +94,7 @@ This runs a full race for 3 circuits × 20 seeds in WebAssembly (under Node). It
 
 ### Why the `.wasm` file is committed
 
-Hosting services have no WASI SDK, so `web/public/pitiq.wasm` is kept in git. A stale binary cannot slip through, because `npm run build` first runs `web/scripts/check-wasm.mjs`. That script computes the SHA-256 of every current `.c` file and fails the build if any hash is missing from the binary. After any C change, run `scripts/build-wasm.sh`.
+Hosting services have no WASI SDK, so `web/public/pitiq.wasm` is kept in git. A stale binary cannot slip through, because `npm run build` first runs `web/scripts/check-wasm.mjs`. That script computes the SHA-256 of every current `.c` file in `engine/src/`, and one fingerprint over every header and `engine/api/pitiq_api.c`, and fails the build if any of them is missing from the binary. After any engine change, run `scripts/build-wasm.sh`.
 
 ---
 
@@ -112,6 +112,7 @@ npm run serve          # http://localhost:4173 with the same headers as producti
 What `npm run build` does:
 1. **`prebuild`**:
    - `extract-source-regions.mjs` copies the marked C functions (`/* @lab:begin name */ … /* @lab:end */`) into `src/lab/generated/sources.json` for the code panels;
+   - `build-docs.mjs` converts the Markdown documents into `src/docs/generated/docs.json` for the Documentation page;
    - `check-wasm.mjs` runs the source check described above.
 2. **`next build`** writes a static export (`output: 'export'`) to `out/`.
 3. **`generate-sw.mjs`** writes `out/sw.js`, which precaches every file of the build.
@@ -119,8 +120,8 @@ What `npm run build` does:
 ### Tests
 
 ```sh
-npm test                      # Vitest unit tests (layout offsets, formatting)
-npm run e2e                   # Playwright: pages, accessibility (axe), offline
+npm test                      # Vitest unit tests (layout offsets, source hashes, replay, formatting)
+npm run e2e                   # builds, then Playwright: pages, accessibility (axe), demo path, offline, redeploy
 node e2e/offline.mjs          # offline check on its own (needs `npm run serve` running)
 ```
 

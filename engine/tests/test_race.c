@@ -7,6 +7,8 @@
 #include "pitiq/model/tyre_model.h"
 #include "pitiq/sim/lab_demos.h"
 #include "pitiq/sim/race_engine.h"
+#include <stdint.h>
+#include "pitiq/strategy/strategy_search.h"
 
 #include <string.h>
 
@@ -331,6 +333,135 @@ static void test_lab_demos_produce_traces(void)
     race_destroy(race);
 }
 
+/* Finds a car whose pit stop is queued in the event heap but not yet run. */
+static int32_t car_with_queued_pit_stop(const Race *race)
+{
+    for (int32_t i = 0; i < race->events.heap.size; i++) {
+        if (race->events.heap.items[i].secondary == EVENT_PIT_STOP) {
+            return race->events.heap.items[i].tertiary;
+        }
+    }
+    return -1;
+}
+
+/* Review (simulation) finding 1: a pit stop queued when the car crossed the
+   line ran against a plan that was replaced in the same instant (safety car,
+   weather, or a plan applied by the user): the car pitted on a lap its plan
+   no longer had. A queued stop must now obey the plan in force when it runs. */
+static void test_queued_pit_stop_obeys_the_current_plan(void)
+{
+    Race *race = make(2026, 0, 53, 20);
+    int32_t car = -1;
+    for (int32_t i = 0; i < 400000 && car < 0 && !race->finished; i++) {
+        race_step_events(race, 1);
+        car = car_with_queued_pit_stop(race);
+    }
+    TEST_ASSERT_TRUE_MESSAGE(car >= 0, "no pit stop was ever queued");
+    Driver *driver = &race->drivers[car];
+    int32_t stops_before = driver->pit_history.size;
+    Compound tyre_before = driver->tyre.compound;
+
+    /* Apply the best plan from a fresh search. It starts at the current lap,
+       so its first stop is strictly later than now: the queued stop is no
+       longer due under the plan in force. */
+    StrategyInput input = race_strategy_input(race, driver);
+    StrategySearch search;
+    TEST_ASSERT_TRUE(strategy_search_begin(&search, &input));
+    strategy_search_run(&search);
+    RankedStrategy best;
+    bool applied = strategy_search_results(&search, &best, 1) == 1
+                && best.plan.stints[0].end_lap > driver->laps_completed
+                && race_set_plan(race, car, &best.plan);
+    strategy_search_end(&search);
+    TEST_ASSERT_TRUE_MESSAGE(applied, "could not build a legal later plan");
+
+    /* Run until the queued stop has been taken off the heap. */
+    while (car_with_queued_pit_stop(race) == car && !race->finished) {
+        race_step_events(race, 1);
+    }
+    TEST_ASSERT_EQUAL_INT32(stops_before, driver->pit_history.size);   /* stayed out */
+    TEST_ASSERT_EQUAL_INT(tyre_before, driver->tyre.compound);
+    TEST_ASSERT_EQUAL_INT32(1, driver->next_stint);
+    race_destroy(race);
+}
+
+/* Review (simulation) finding 5: race_set_plan accepted plans that break the
+   rules (past the finish, stints too long). */
+static void test_set_plan_refuses_illegal_plans(void)
+{
+    Race *race = make(2026, 0, 53, 20);
+    race_advance_laps(race, 5);
+    Driver *driver = &race->drivers[0];
+    StrategyPlan past_finish = strategy_plan_empty(driver->laps_completed, driver->tyre.age_laps);
+    strategy_plan_add_stint(&past_finish, driver->tyre.compound, driver->laps_completed + 10);
+    strategy_plan_add_stint(&past_finish, COMPOUND_HARD, 60);
+    TEST_ASSERT_FALSE(race_set_plan(race, 0, &past_finish));
+    StrategyPlan too_long = strategy_plan_empty(driver->laps_completed, driver->tyre.age_laps);
+    strategy_plan_add_stint(&too_long, driver->tyre.compound, 52);      /* far past the tyre's limit */
+    strategy_plan_add_stint(&too_long, COMPOUND_HARD, 53);
+    TEST_ASSERT_FALSE(race_set_plan(race, 0, &too_long));
+    race_destroy(race);
+}
+
+/* Review (simulation) finding 4: retirements drew from the incident stream, so
+   switching retirements off moved safety cars. Up to the first retirement the
+   incidents must now be identical with retirements on or off. */
+static void test_retirements_do_not_move_incidents(void)
+{
+    for (uint64_t seed = 1; seed <= 6; seed++) {
+        RaceConfig on = race_default_config();
+        on.seed = seed;
+        RaceConfig off = on;
+        off.retirements = false;
+        Race *a = race_create(&on);
+        Race *b = race_create(&off);
+        TEST_ASSERT_NOT_NULL(a);
+        TEST_ASSERT_NOT_NULL(b);
+        race_run_to_finish(a);
+        race_run_to_finish(b);
+        int64_t first_retirement = INT64_MAX;
+        for (int32_t i = 0; i < a->log_count; i++) {
+            if (a->log[i].kind == LOG_RETIREMENT && a->log[i].time_us < first_retirement) {
+                first_retirement = a->log[i].time_us;
+            }
+        }
+        int32_t ia = 0, ib = 0;
+        for (;;) {
+            while (ia < a->log_count && !(a->log[ia].kind == LOG_SAFETY_CAR || a->log[ia].kind == LOG_VSC)) ia++;
+            while (ib < b->log_count && !(b->log[ib].kind == LOG_SAFETY_CAR || b->log[ib].kind == LOG_VSC)) ib++;
+            bool a_in = ia < a->log_count && a->log[ia].time_us < first_retirement;
+            bool b_in = ib < b->log_count && b->log[ib].time_us < first_retirement;
+            TEST_ASSERT_EQUAL(a_in, b_in);
+            if (!a_in) {
+                break;
+            }
+            TEST_ASSERT_EQUAL_INT(a->log[ia].kind, b->log[ib].kind);
+            TEST_ASSERT_EQUAL_INT32(a->log[ia].lap, b->log[ib].lap);
+            ia++;
+            ib++;
+        }
+        race_destroy(a);
+        race_destroy(b);
+    }
+}
+
+/* Review (docs) point: out of memory DURING a race. The race carries on; lap
+   index entries that could not be stored are counted, and nothing leaks. */
+static void test_out_of_memory_mid_race_is_counted_not_fatal(void)
+{
+    Race *race = make(2026, 0, 53, 20);
+    race_advance_laps(race, 2);
+    int32_t laps_before = race->leader_laps;
+    pitiq_fail_allocation_after(0);              /* every allocation from now on fails */
+    race_advance_laps(race, 2);
+    pitiq_fail_allocation_after(-1);
+    TEST_ASSERT_TRUE(race->leader_laps >= laps_before + 2);
+    TEST_ASSERT_TRUE(race->lap_index_dropped > 0);
+    race_run_to_finish(race);
+    TEST_ASSERT_TRUE(race->finished);
+    race_destroy(race);
+}
+
 int main(void)
 {
     UNITY_BEGIN();
@@ -346,5 +477,9 @@ int main(void)
     RUN_TEST(test_pre_race_plans_obey_two_compound_rule);
     RUN_TEST(test_bad_configurations_are_refused);
     RUN_TEST(test_lab_demos_produce_traces);
+    RUN_TEST(test_queued_pit_stop_obeys_the_current_plan);
+    RUN_TEST(test_set_plan_refuses_illegal_plans);
+    RUN_TEST(test_retirements_do_not_move_incidents);
+    RUN_TEST(test_out_of_memory_mid_race_is_counted_not_fatal);
     return UNITY_END();
 }

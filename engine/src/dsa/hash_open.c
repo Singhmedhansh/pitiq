@@ -16,6 +16,10 @@ bool open_hash_create(OpenHash *table, int32_t capacity)
     counters_reset(&table->counters);
     table->trace = NULL;
     table->capacity = 0;
+    table->slots = NULL;
+    if (capacity <= 0) {
+        return false;                        /* "% capacity" needs at least one slot */
+    }
     table->slots = pitiq_calloc((size_t)capacity, sizeof(OpenSlot)); /* calloc: all SLOT_EMPTY */
     if (table->slots == NULL) {
         return false;
@@ -67,9 +71,22 @@ static bool resize(OpenHash *table, int32_t new_capacity)
 /* @lab:begin open_hash_insert */
 bool open_hash_insert(OpenHash *table, const char *key, struct Team *team)
 {
-    /* Grow first if occupied + deleted slots would pass half the table. */
-    if ((table->size + table->tombstones + 1) * 2 > table->capacity) {
-        if (!resize(table, table->capacity * 2)) {
+    if (key == NULL || strlen(key) >= HASH_KEY_LENGTH) {
+        return false;                          /* keys are stored in HASH_KEY_LENGTH - 1 chars */
+    }
+    if (table->capacity == 0) {
+        return false;                        /* destroyed or never created */
+    }
+    /* Keep occupied + deleted slots at most half the table. If the live keys
+       alone need more room, double; if the excess is only tombstones (many
+       erases), rebuild at the same size, which clears them. Without that
+       second case, insert/erase churn would double the table forever. */
+    if ((int64_t)(table->size + table->tombstones + 1) * 2 > table->capacity) {
+        bool needs_room = (int64_t)(table->size + 1) * 2 > table->capacity;
+        if (needs_room && table->capacity > INT32_MAX / 2) {
+            return false;
+        }
+        if (!resize(table, needs_room ? table->capacity * 2 : table->capacity)) {
             return false;
         }
     }
@@ -109,6 +126,12 @@ bool open_hash_insert(OpenHash *table, const char *key, struct Team *team)
 /* @lab:begin open_hash_find */
 struct Team *open_hash_find(OpenHash *table, const char *key)
 {
+    if (key == NULL || strlen(key) >= HASH_KEY_LENGTH) {
+        return NULL;                          /* keys are stored in HASH_KEY_LENGTH - 1 chars */
+    }
+    if (table->capacity == 0) {
+        return NULL;
+    }
     int32_t slot = home_slot(table, key, table->capacity);
     int32_t probes = 0;
     while (table->slots[slot].state != SLOT_EMPTY && probes < table->capacity) {
@@ -131,6 +154,12 @@ struct Team *open_hash_find(OpenHash *table, const char *key)
 
 bool open_hash_erase(OpenHash *table, const char *key)
 {
+    if (key == NULL || strlen(key) >= HASH_KEY_LENGTH) {
+        return false;                          /* keys are stored in HASH_KEY_LENGTH - 1 chars */
+    }
+    if (table->capacity == 0) {
+        return false;
+    }
     int32_t slot = home_slot(table, key, table->capacity);
     int32_t probes = 0;
     while (table->slots[slot].state != SLOT_EMPTY && probes < table->capacity) {

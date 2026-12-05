@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { strategyClient } from '@/engine/client';
 import type { RaceConfigJson, StrategyResultJson } from '@/engine/types';
+import type { ReplayInfo } from '@/engine/replay';
 import { useRace } from '@/race/RaceProvider';
 import { CompoundBadge } from '@/components/Compound';
 import { formatSeconds } from '@/race/format';
@@ -21,33 +22,42 @@ export function Recommendation({ config }: { config: RaceConfigJson }) {
   const [state, setState] = useState<'idle' | 'running' | 'error'>('idle');
   const [message, setMessage] = useState('');
   const lastKey = useRef('');
+  const request = useRef(0);                      // newest search; older answers are ignored
+  const frameRef = useRef(frame);
+  frameRef.current = frame;
   const lastLog = log[log.length - 1];
   // Recompute when the car changes, every 5 laps, or after a significant race event.
   const trigger = lastLog && TRIGGERS.has(lastLog.kind) ? lastLog.index : 0;
   const key = `${selectedCar}:${Math.floor((frame?.leaderLaps ?? 0) / 5)}:${trigger}:${setup.seed}:${setup.circuitId}`;
+  const [shownFor, setShownFor] = useState(-1);   // car the displayed result belongs to
 
+  // Depends on the key only, not on every animation frame: a frame update must
+  // not cancel a search that is still running (it used to, and the panel then
+  // stayed on "Searching…" on slower machines).
   useEffect(() => {
-    if (!frame || frame.finished || key === lastKey.current) return;
+    const current = frameRef.current;
+    if (!current || current.finished || key === lastKey.current) return;
     lastKey.current = key;
-    let cancelled = false;
+    const mine = ++request.current;
+    const car = selectedCar;
     setState('running');
     (async () => {
-      const info = await call<{ setup: typeof setup; eventsProcessed: number }>('replayInfo');
+      const info = await call<ReplayInfo>('replayInfo');
       const client = strategyClient();
       await client.call('init');
       const response = await client.call<{ cancelled: boolean; result?: StrategyResultJson }>('search', [{
-        setup: info.setup, eventsProcessed: info.eventsProcessed, carId: selectedCar,
-        maxStops: 2, lapStep: 1, topK: 3, budget: 400000, displayNodes: 0, useBound: true,
+        ...info, carId: car, maxStops: 2, lapStep: 1, topK: 3, budget: 400000, displayNodes: 0, useBound: true,
       }]);
-      if (cancelled || response.cancelled || !response.result) return;
+      if (mine !== request.current) return;       // a newer search has been started
+      if (response.cancelled || !response.result) { setState('idle'); return; }
       setResult(response.result);
+      setShownFor(car);
       setState('idle');
-    })().catch((error: Error) => { if (!cancelled) { setState('error'); setMessage(error.message); } });
-    return () => { cancelled = true; };
-  }, [key, frame, selectedCar, call]);
+    })().catch((error: Error) => { if (mine === request.current) { setState('error'); setMessage(error.message); } });
+  }, [key, selectedCar, call]);
 
   const driver = config.drivers[selectedCar];
-  const best = result?.strategies[0];
+  const best = shownFor === selectedCar ? result?.strategies[0] : undefined;
   const nextStop = best && best.stints.length > 1 ? best.stints[0] : null;
   const apply = async () => {
     if (!best) return;

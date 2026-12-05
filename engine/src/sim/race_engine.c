@@ -384,10 +384,30 @@ bool race_set_plan(Race *race, int32_t car_id, const StrategyPlan *plan)
     if (plan->start_lap != driver->laps_completed || plan->stints[0].compound != driver->tyre.compound) {
         return false;
     }
+    /* Only a plan the strategy model accepts: laps in order, ending at the
+       finish, stints within tyre limits, two compounds in the dry. */
+    StrategyInput input = race_strategy_input(race, driver);
+    if (strategy_evaluate_plan(&input, plan, NULL) < 0) {
+        return false;
+    }
     driver->plan = *plan;
     driver->next_stint = 1;
     add_log(race, LOG_STRATEGY, car_id, -1, plan->stint_count > 1 ? plan->stints[0].end_lap : -1, NULL);
     return true;
+}
+
+/* Detaches the DSA Lab's trace from every structure of the race. */
+void race_detach_traces(Race *race)
+{
+    race->armed_trace = NULL;
+    race->standings.trace = NULL;
+    race->events.heap.trace = NULL;
+    race->lap_bst.trace = NULL;
+    race->lap_avl.trace = NULL;
+    for (int32_t i = 0; i < race->car_count; i++) {
+        race->drivers[i].pit_history.trace = NULL;
+        race->drivers[i].telemetry.trace = NULL;
+    }
 }
 
 /* ------------------------------------------------------------------ */
@@ -441,6 +461,7 @@ Race *race_create(const RaceConfig *config)
     pcg32_seed(&race->rng_weather, mixed, 4);
     pcg32_seed(&race->rng_pit, mixed, 5);
     pcg32_seed(&race->rng_strategy, mixed, 6);
+    pcg32_seed(&race->rng_retirement, mixed, 7);
 
     for (int32_t t = 0; t < TEAM_COUNT; t++) {
         Team *team = &race->teams[t];
@@ -575,8 +596,15 @@ static void record_lap(Race *race, Driver *driver, const HeapItem *cause)
     record.lap_time_us = lap_time;
     record.driver_id = driver->id;
     record.lap = driver->laps_completed;
-    bst_insert(&race->lap_bst, record);          /* the same laps go into both trees */
-    avl_insert(&race->lap_avl, record);
+    /* The same laps go into both trees. If memory runs out mid-race the race
+       goes on (the trees are an index, not the race state) and the missing
+       entries are counted and reported as lapIndexDropped. */
+    if (!bst_insert(&race->lap_bst, record)) {
+        race->lap_index_dropped++;
+    }
+    if (!avl_insert(&race->lap_avl, record)) {
+        race->lap_index_dropped++;
+    }
     if (driver->laps_completed > 1 && !driver->in_pit_lane
         && (race->fastest_lap_us == 0 || lap_time < race->fastest_lap_us)) {
         race->fastest_lap_us = lap_time;
@@ -636,8 +664,8 @@ static void handle_sector_end(Race *race, Driver *driver, const HeapItem *cause)
             if (race->weather == WEATHER_WET && driver->overtake_attempts > 0) {
                 chance += WET_CONTACT_PER_10000 / 10;
             }
-            if (pcg32_chance(&race->rng_incident, chance)) {
-                schedule(race, race->clock_us + pcg32_range(&race->rng_incident, 1000000, race->model.base_lap_us / 2),
+            if (pcg32_chance(&race->rng_retirement, chance)) {
+                schedule(race, race->clock_us + pcg32_range(&race->rng_retirement, 1000000, race->model.base_lap_us / 2),
                          EVENT_RETIREMENT, driver->id, CONTROL_NONE, 0);
             }
         }
@@ -657,6 +685,16 @@ static void handle_sector_end(Race *race, Driver *driver, const HeapItem *cause)
 static void handle_pit_stop(Race *race, Driver *driver, const HeapItem *cause)
 {
     if (driver->status != DRIVER_RUNNING) {
+        return;
+    }
+    /* The stop was queued when the car crossed the line. A race-control event
+       at the same instant (safety car, weather) or a plan applied by the user
+       may have replaced the plan since then, so ask the CURRENT plan again.
+       If it no longer has a stop due now, the car stays out. */
+    bool still_due = driver->next_stint < driver->plan.stint_count
+                  && driver->plan.stints[driver->next_stint - 1].end_lap <= driver->laps_completed;
+    if (!still_due) {
+        schedule_next_sector(race, driver, race->clock_us, 0, true);
         return;
     }
     Compound old_compound = driver->tyre.compound;
@@ -691,7 +729,7 @@ static void handle_retirement(Race *race, Driver *driver, const HeapItem *cause)
     race->retired_count++;
     add_log(race, LOG_RETIREMENT, driver->id, -1, driver->laps_completed, cause);
     if (race->config.incidents && race->neutral == NEUTRAL_NONE && !race->chequered
-        && pcg32_chance(&race->rng_incident, RETIREMENT_SC_PER_10000)) {
+        && pcg32_chance(&race->rng_retirement, RETIREMENT_SC_PER_10000)) {
         schedule(race, race->clock_us + 2000000, EVENT_RACE_CONTROL, -1, CONTROL_SC_DEPLOY, 0);
     }
     maybe_finish_race(race);
@@ -772,15 +810,7 @@ static bool process_one_event(Race *race)
     default: break;
     }
     if (race->armed_trace != NULL && race->armed_trace->count > 0) {
-        race->armed_trace = NULL;                 /* traced one operation: detach */
-        race->standings.trace = NULL;
-        race->events.heap.trace = NULL;
-        race->lap_bst.trace = NULL;
-        race->lap_avl.trace = NULL;
-        for (int32_t i = 0; i < race->car_count; i++) {
-            race->drivers[i].pit_history.trace = NULL;
-            race->drivers[i].telemetry.trace = NULL;
-        }
+        race_detach_traces(race);                 /* traced one operation: detach */
     }
     return true;
 }
@@ -1018,6 +1048,7 @@ void race_state_to_json(const Race *race, JsonWriter *out)
     json_key_int(out, "strategyNodes", race->strategy_nodes);
     json_key_int(out, "poolUsed", race->event_pool.used);
     json_key_int(out, "poolPeak", race->event_pool.peak_used);
+    json_key_int(out, "lapIndexDropped", race->lap_index_dropped);
     json_key(out, "order");
     json_begin_array(out);
     for (const DListNode *node = race->standings.head; node != NULL; node = node->next) {

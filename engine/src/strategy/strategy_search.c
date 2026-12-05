@@ -261,6 +261,9 @@ SearchStatus strategy_search_step(StrategySearch *search, int64_t max_nodes)
     if (search->status != SEARCH_RUNNING) {
         return search->status;
     }
+    if (max_nodes < 1) {
+        max_nodes = 1;                                /* always make progress, so a caller's loop ends */
+    }
     const StrategyInput *in = &search->input;
     const int32_t total = in->model.race_laps;
     int64_t started = pitiq_clock_ns();
@@ -440,12 +443,19 @@ int32_t strategy_search_results(StrategySearch *search, RankedStrategy *out, int
     int32_t count = search->top.size;
     for (int32_t i = 0; i < count; i++) {
         order[i].key = search->top.items[i].primary;
-        order[i].id = search->top.items[i].payload;
+        /* heap_sort breaks ties by id: use the discovery number, so two plans
+           with the same predicted time are listed in the order they were found
+           (not in whatever heap slot they happen to occupy). */
+        order[i].id = (int32_t)search->top.items[i].sequence;
     }
     heap_sort(order, count, NULL, NULL);              /* fastest first */
     int32_t written = 0;
     for (int32_t i = 0; i < count && written < capacity; i++) {
-        out[written].plan = search->kept_plans[order[i].id];
+        int32_t slot = 0;                             /* find the kept plan with that discovery number */
+        while (slot < count && (int32_t)search->top.items[slot].sequence != order[i].id) {
+            slot++;
+        }
+        out[written].plan = search->kept_plans[search->top.items[slot].payload];
         out[written].predicted_us = order[i].key;
         written++;
     }
@@ -467,6 +477,17 @@ int64_t strategy_evaluate_plan(const StrategyInput *input, const StrategyPlan *p
             *reason = REJECT_STINT_TOO_SHORT;
         }
         return -1;
+    }
+    /* The laps must be in range before anything is looked up by lap: every
+       stint ends after it starts, and no stint ends past the finish (the fuel
+       prefix array has race_laps + 1 entries). Plans can come from the user. */
+    if (plan->start_lap != input->laps_done || plan->stint_count > MAX_STINTS) {
+        why = REJECT_STINT_TOO_SHORT;
+    }
+    for (int32_t i = 0; i < plan->stint_count && why == REJECT_NONE; i++) {
+        if (plan->stints[i].end_lap <= stint_start_lap(plan, i) || plan->stints[i].end_lap > input->model.race_laps) {
+            why = REJECT_STINT_TOO_SHORT;
+        }
     }
     int64_t time = 0;
     for (int32_t i = 0; i < plan->stint_count && why == REJECT_NONE; i++) {
@@ -499,40 +520,53 @@ int64_t strategy_evaluate_plan(const StrategyInput *input, const StrategyPlan *p
 }
 
 /* The baseline the search is compared against: a fixed rule, no search.
-   Split the remaining laps into the fewest EQUAL stints that every tyre can
-   legally run (one stop at half distance where that fits), alternating
-   medium and hard. At Monza that is one stop at half distance; at Monaco,
-   78 laps, a 39-lap medium stint is past the tyre's limit, so it becomes
-   two stops. O(MAX_STINTS^2) work and independent of the race length. */
+   Use the fewest stops that give a legal plan (judged by
+   strategy_evaluate_plan, the same rules the search uses): the remaining laps
+   are shared equally, fresh stints are never shorter than the minimum stint
+   (the tyres fitted now take what is left), and compounds alternate medium
+   and hard after the tyres fitted now. From the start at
+   Monza that is one stop at half distance; at Monaco (78 laps, 39 laps on
+   mediums is past the tyre's limit) it is two stops; with a few laps left it
+   is often no stop at all. If no equal split is legal, the one-stop split is
+   returned and evaluating it reports why (callers show "no legal fixed plan").
+   At most MAX_STINTS evaluations, each O(race laps). */
 StrategyPlan strategy_fixed_baseline(const StrategyInput *input)
 {
-    int32_t total = input->model.race_laps;
-    int32_t remaining = total - input->laps_done;
+    int32_t remaining = input->model.race_laps - input->laps_done;
     int32_t first_age = input->laps_done == 0 ? 0 : input->current_age;
     Compound first = input->laps_done == 0 ? COMPOUND_MEDIUM : input->current_compound;
-    StrategyPlan plan = strategy_plan_empty(input->laps_done, first_age);
-    for (int32_t stops = 1; stops < MAX_STINTS; stops++) {
-        bool legal = remaining >= stops + 1;
-        Compound compound = first;
-        int32_t start = input->laps_done;
-        plan = strategy_plan_empty(input->laps_done, first_age);
-        for (int32_t s = 0; s <= stops; s++) {
-            int32_t end = input->laps_done + (int32_t)((int64_t)remaining * (s + 1) / (stops + 1));
-            if (s > 0) {
-                compound = compound == COMPOUND_HARD ? COMPOUND_MEDIUM : COMPOUND_HARD;
-            }
-            int32_t age_at_end = (s == 0 ? first_age : 0) + end - start;
-            if (age_at_end > tyre_max_stint(compound)) {
-                legal = false;
-            }
-            strategy_plan_add_stint(&plan, compound, end);
-            start = end;
+    StrategyPlan fallback = strategy_plan_empty(input->laps_done, first_age);
+    for (int32_t stops = 0; stops < MAX_STINTS; stops++) {
+        if (remaining < stops + 1) {
+            break;                                /* not enough laps for that many stints */
         }
-        if (legal) {
+        /* Fresh stints get an equal share, but never less than the minimum
+           stint; the tyres fitted now run whatever is left first. */
+        int32_t fresh = stops == 0 ? 0 : remaining / (stops + 1);
+        if (stops > 0 && fresh < input->min_stint) {
+            fresh = input->min_stint;
+        }
+        int32_t first_length = remaining - stops * fresh;
+        if (first_length < 1) {
+            break;                                /* more stops cannot fit either */
+        }
+        StrategyPlan plan = strategy_plan_empty(input->laps_done, first_age);
+        Compound compound = first;
+        int32_t end = input->laps_done + first_length;
+        strategy_plan_add_stint(&plan, compound, end);
+        for (int32_t s = 1; s <= stops; s++) {
+            compound = compound == COMPOUND_HARD ? COMPOUND_MEDIUM : COMPOUND_HARD;
+            end += fresh;
+            strategy_plan_add_stint(&plan, compound, end);
+        }
+        if (stops == 1) {
+            fallback = plan;
+        }
+        if (strategy_evaluate_plan(input, &plan, NULL) >= 0) {
             return plan;
         }
     }
-    return plan;    /* no equal split is legal; strategy_evaluate_plan will say why */
+    return fallback;
 }
 
 /* ---------- reporting ---------- */

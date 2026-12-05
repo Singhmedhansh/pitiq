@@ -26,8 +26,10 @@ export default function PerformancePage() {
   }, []);
   useEffect(() => {
     if (!env) return;
-    benchClient().call<BenchCaseInfo[]>('describe', [mode === 'quick']).then(setCases);
+    benchClient().call<BenchCaseInfo[]>('describe', [mode === 'quick']).then(setCases).catch((e) => setFailed(String(e)));
   }, [env, mode]);
+  // Leaving the page stops the run after the size being measured.
+  useEffect(() => () => { cancel.current = true; }, []);
 
   const run = async (only?: number) => {
     cancel.current = false;
@@ -39,7 +41,15 @@ export default function PerformancePage() {
       for (let size = 0; size < cases[c].sizes.length; size++) {
         if (cancel.current) { setRunning(null); return; }
         setRunning(`${cases[c].title}, ${cases[c].sizeLabel} ${cases[c].sizes[size]}`);
-        const row = await benchClient().call<BenchRow | null>('run', [c, size, s.samples, s.warmups, s.minSampleMs, mode === 'quick']);
+        let row: BenchRow | null = null;
+        try {
+          row = await benchClient().call<BenchRow | null>('run', [c, size, s.samples, s.warmups, s.minSampleMs, mode === 'quick']);
+        } catch (e) {
+          setFailed(String(e));
+          setRunning(null);
+          return;
+        }
+        if (cancel.current) { setRunning(null); return; }
         if (row) setResults((r) => ({ ...r, [cases[c].key]: [...(r[cases[c].key] ?? []), row] }));
       }
     }
@@ -144,7 +154,7 @@ export default function PerformancePage() {
             <div className="panel-head"><h2>Method</h2></div>
             <div className="panel-body methodology">
               <ol>
-                <li>Inputs are generated from a fixed seed, so A and B see identical data, and both must return the same answer (checked).</li>
+                <li>Inputs are generated from a fixed seed, so A and B see identical data. Where both answer the same question (every case but pit strategy, where the plans are meant to differ) the answers are compared and any mismatch is reported.</li>
                 <li>{SETTINGS[mode].warmups} warm-up runs are discarded.</li>
                 <li>{SETTINGS[mode].samples} samples are taken; each repeats the run enough times to last at least {SETTINGS[mode].minSampleMs} ms, then divides.</li>
                 <li>Samples are sorted with the engine&apos;s own heap sort; the median and interquartile range (25th–75th percentile) are reported, never the mean or the best.</li>
@@ -181,10 +191,10 @@ function CaseFacts({ rows }: { rows: BenchRow[] }) {
   return <ul className="case-facts">{facts.map((f) => <li key={f}>{f}</li>)}</ul>;
 }
 
-/** A ÷ B as a readable factor; below 1 it is shown as how many times slower B is. */
+/** A ÷ B as a readable factor; far below 1 it is shown as how many times slower B is. */
 function ratio(a: number, b: number): string {
   if (a <= 0 || b <= 0) return '—';
   const r = a / b;
-  if (r >= 0.95) return `${r.toFixed(1)}×`;
+  if (r >= 0.5) return `${r.toFixed(1)}×`;
   return `B ${Math.round(b / a).toLocaleString('en-GB')}× slower`;
 }

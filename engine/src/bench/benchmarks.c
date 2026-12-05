@@ -572,7 +572,7 @@ static bool bench_strategy(int32_t circuit_id, const BenchOptions *options, Json
         char description[64];
         json_key_string(out, "circuit", spec->key);
         json_key_int(out, "laps", spec->default_laps);
-        write_measurement(out, "a", "Fixed rule: fewest equal stints, medium/hard", &a);
+        write_measurement(out, "a", "Fixed rule: fewest legal stops, equal stints, medium/hard", &a);
         write_measurement(out, "b", "Tree search (stack DFS + branch and bound, max 3 stops, every lap)", &b);
         json_key_int(out, "predictedA", a.result);
         json_key_int(out, "predictedB", b.result);
@@ -728,7 +728,7 @@ void bench_describe(JsonWriter *out, bool quick)
         "Driver lookup: linked list vs hash table",
         "Next race event: linear scan vs binary heap",
         "Lap-time index: BST vs AVL tree",
-        "Classification sort: bubble sort vs heap sort",
+        "Sorting: bubble sort vs heap sort",
         "Pit strategy: fixed rule vs tree search",
         "Rolling buffer: linear queue vs circular queue",
     };

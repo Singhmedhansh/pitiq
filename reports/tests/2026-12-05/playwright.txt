@@ -1,9 +1,63 @@
 
-Running 12 tests using 1 worker
+> pitiq-web@1.0.0 pree2e
+> npm run build
 
-  ✓   1 e2e/accuracy.spec.ts:4:1 › timing tower order equals the engine standings (doubly linked list) (7.0s)
-  ✓   2 e2e/accuracy.spec.ts:22:1 › circuit BFS visit order matches the C search and visits every vertex once (1.8s)
-  ✓   3 e2e/demo-path.spec.ts:4:1 › faculty demo path: race, safety car, strategy, lab trace, circuit BFS (2.6s)
+
+> pitiq-web@1.0.0 prebuild
+> node scripts/extract-source-regions.mjs && node scripts/build-docs.mjs && node scripts/check-wasm.mjs
+
+extracted 59 regions from 43 C files
+build-docs: 14 documents
+pitiq.wasm present (268375 bytes) and matches all 43 C source files, the headers and the API
+
+> pitiq-web@1.0.0 build
+> next build && node scripts/generate-sw.mjs
+
+▲ Next.js 16.5.0 (Turbopack)
+✓ Running next.config.mjs took 35ms
+
+  Creating an optimized production build ...
+✓ Compiled successfully in 716ms
+  Running TypeScript ...
+  Finished TypeScript in 3.7s ...
+  Collecting page data using 1 worker ...
+  Generating static pages using 1 worker (0/23) ...
+  Generating static pages using 1 worker (5/23) 
+  Generating static pages using 1 worker (11/23) 
+  Generating static pages using 1 worker (17/23) 
+✓ Generating static pages using 1 worker (23/23) in 768ms
+  Finalizing page optimization ...
+
+Route (app)
+┌ ○ /
+├ ○ /_not-found
+├ ○ /circuits
+├ ○ /docs
+├   /docs/[slug]
+│ ├ ● /docs/report
+│ ├ ● /docs/readme
+│ ├ ● /docs/demo
+│ └ ● [+11 more paths]
+├ ○ /lab
+├ ○ /performance
+├ ○ /race
+└ ○ /strategy
+
+
+○  (Static)  prerendered as static content
+●  (SSG)     prerendered as static HTML (uses generateStaticParams)
+
+generate-sw: precaching 152 files, cache pitiq-4911f5d655ed
+
+> pitiq-web@1.0.0 e2e
+> playwright test
+
+
+Running 13 tests using 1 worker
+
+  ✓   1 e2e/accuracy.spec.ts:4:1 › timing tower order equals the engine standings (doubly linked list) (6.6s)
+  ✓   2 e2e/accuracy.spec.ts:22:1 › circuit BFS visit order matches the C search and visits every vertex once (748ms)
+  ✓   3 e2e/demo-path.spec.ts:4:1 › faculty demo path: race, safety car, strategy, lab trace, circuit BFS (2.1s)
 service worker controlling page: true; cached files: 152
 PASS offline /: engine running in the hero
 PASS offline /race/: timing tower with 20 cars
@@ -14,14 +68,21 @@ PASS offline /performance/: bench worker started
 PASS offline link navigation / -> /circuits/
 OFFLINE: ALL PASS
 
-  ✓   4 e2e/offline.spec.ts:5:1 › every page works offline after one visit (4.3s)
-  ✓   5 e2e/pages.spec.ts:16:3 › / loads, runs the engine and has no serious accessibility violations (1.8s)
-  ✓   6 e2e/pages.spec.ts:16:3 › /race/ loads, runs the engine and has no serious accessibility violations (2.0s)
-  ✓   7 e2e/pages.spec.ts:16:3 › /strategy/ loads, runs the engine and has no serious accessibility violations (3.6s)
-  ✓   8 e2e/pages.spec.ts:16:3 › /lab/ loads, runs the engine and has no serious accessibility violations (2.0s)
-  ✓   9 e2e/pages.spec.ts:16:3 › /performance/ loads, runs the engine and has no serious accessibility violations (1.7s)
-  ✓  10 e2e/pages.spec.ts:16:3 › /circuits/ loads, runs the engine and has no serious accessibility violations (2.6s)
-  ✓  11 e2e/pages.spec.ts:16:3 › /docs/ loads, runs the engine and has no serious accessibility violations (1.7s)
-  ✓  12 e2e/pages.spec.ts:16:3 › /docs/report/ loads, runs the engine and has no serious accessibility violations (1.9s)
+  ✓   4 e2e/offline.spec.ts:5:1 › every page works offline after one visit (3.7s)
+  ✓   5 e2e/pages.spec.ts:16:3 › / loads, runs the engine and has no serious accessibility violations (1.4s)
+  ✓   6 e2e/pages.spec.ts:16:3 › /race/ loads, runs the engine and has no serious accessibility violations (1.7s)
+  ✓   7 e2e/pages.spec.ts:16:3 › /strategy/ loads, runs the engine and has no serious accessibility violations (2.8s)
+  ✓   8 e2e/pages.spec.ts:16:3 › /lab/ loads, runs the engine and has no serious accessibility violations (1.9s)
+  ✓   9 e2e/pages.spec.ts:16:3 › /performance/ loads, runs the engine and has no serious accessibility violations (1.5s)
+  ✓  10 e2e/pages.spec.ts:16:3 › /circuits/ loads, runs the engine and has no serious accessibility violations (1.9s)
+  ✓  11 e2e/pages.spec.ts:16:3 › /docs/ loads, runs the engine and has no serious accessibility violations (1.4s)
+  ✓  12 e2e/pages.spec.ts:16:3 › /docs/report/ loads, runs the engine and has no serious accessibility violations (1.7s)
+PASS new worker waits instead of taking over the open tab
+PASS open tab keeps working after the redeploy (navigation + engine)
+PASS benchmark worker still starts in the open tab
+PASS the tab offers to reload for the new version
+SW UPDATE: ALL PASS
 
-  12 passed (34.4s)
+  ✓  13 e2e/sw-update.spec.ts:4:1 › an open tab keeps working after a redeploy and is offered a reload (6.6s)
+
+  13 passed (35.6s)

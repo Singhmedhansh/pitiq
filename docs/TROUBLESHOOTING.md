@@ -57,7 +57,7 @@ Native and WASM builds disagree, which breaks determinism and is a real bug. Typ
 - iterating a hash table in an order that depends on addresses.
 
 **Windows.**
-Use WSL or MSYS2 and the one-line gcc build in BUILD.md. The engine uses only ISO C17; the CLI uses only `<stdio.h>`.
+Use WSL or MSYS2 and the one-line gcc build in BUILD.md. The engine and the CLI use only standard C17 headers, with no POSIX or Windows API.
 
 ## During a viva or demo
 

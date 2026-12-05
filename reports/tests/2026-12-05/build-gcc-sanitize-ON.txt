@@ -1,25 +1,24 @@
 [  2%] Built target unity
-[  3%] Building C object CMakeFiles/pitiq_core.dir/src/core/clock.c.o
+[  3%] Building C object CMakeFiles/pitiq_core.dir/src/bench/benchmarks.c.o
 [  5%] Linking C static library libpitiq_core.a
 [ 59%] Built target pitiq_core
-[ 61%] Building C object CMakeFiles/pitiq.dir/cli/commands.c.o
-[ 62%] Linking C executable test_graph_hash
+[ 61%] Linking C executable test_core
+[ 62%] Linking C executable pitiq
 [ 63%] Linking C executable test_editor
-[ 64%] Linking C executable test_core
-[ 67%] Built target test_editor
-[ 70%] Built target test_core
-[ 72%] Built target test_graph_hash
-[ 74%] Linking C executable test_heaps_sort
-[ 75%] Linking C executable test_race
-[ 76%] Linking C executable test_lists
-[ 81%] Built target test_heaps_sort
-[ 79%] Built target test_lists
-[ 84%] Built target test_race
+[ 64%] Linking C executable test_graph_hash
+[ 67%] Built target test_core
+[ 68%] Linking C executable test_heaps_sort
+[ 71%] Built target test_editor
+[ 75%] Built target pitiq
+[ 77%] Built target test_graph_hash
+[ 79%] Linking C executable test_lists
+[ 80%] Linking C executable test_race
+[ 81%] Linking C executable test_stacks_queues
+[ 84%] Built target test_heaps_sort
 [ 85%] Linking C executable test_strategy
-[ 87%] Linking C executable test_stacks_queues
-[ 88%] Linking C executable test_trees
-[ 90%] Built target test_stacks_queues
-[ 93%] Built target test_trees
-[ 96%] Built target test_strategy
-[ 97%] Linking C executable pitiq
-[100%] Built target pitiq
+[ 90%] Built target test_lists
+[ 88%] Built target test_stacks_queues
+[ 92%] Linking C executable test_trees
+[ 94%] Built target test_race
+[ 97%] Built target test_strategy
+[100%] Built target test_trees

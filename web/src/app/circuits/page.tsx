@@ -46,22 +46,28 @@ export default function CircuitExplorerPage() {
 
   const circuit = circuits[circuitId];
   useEffect(() => { if (circuit) setStart(circuit.startVertex); }, [circuit]);
+  // When the circuit changes, the chosen start may not exist on the new one
+  // until the effect above runs: never search from a vertex that isn't there.
+  const validStart = circuit && start >= 0 && start < circuit.graph.vertexCount ? start : circuit?.startVertex ?? 0;
 
   // Every search runs in C (graph_search.c); the page only replays the visit order it returns.
   useEffect(() => {
     if (status !== 'ready' || !circuit) return;
     const bfs = algorithm === 'bfs';
+    let stale = false;
     Promise.all([
-      call<SearchJson>('graphSearch', [circuitId, start, bfs, representation === 'matrix']),
-      call<SearchJson>('graphSearch', [circuitId, start, bfs, false]),
-      call<SearchJson>('graphSearch', [circuitId, start, bfs, true]),
+      call<SearchJson | null>('graphSearch', [circuitId, validStart, bfs, representation === 'matrix']),
+      call<SearchJson | null>('graphSearch', [circuitId, validStart, bfs, false]),
+      call<SearchJson | null>('graphSearch', [circuitId, validStart, bfs, true]),
     ]).then(([main, list, matrix]) => {
+      if (stale || !main || !list || !matrix) return;
       setSearch(main);
       setCosts({ list: list.result.nodeVisits, matrix: matrix.result.nodeVisits });
       setStep(0);
       setPlaying(true);
-    });
-  }, [status, circuit, circuitId, algorithm, representation, start, call]);
+    }).catch(() => { /* the engine error is shown by the page banner */ });
+    return () => { stale = true; };
+  }, [status, circuit, circuitId, algorithm, representation, validStart, call]);
 
   const total = search?.result.visitedCount ?? 0;
   useEffect(() => {
@@ -199,7 +205,7 @@ export default function CircuitExplorerPage() {
             <div className="panel-body">
               {search && circuit ? (
                 <p className="pit-check"><span className={`tag ${search.pitExitReachableFromPitEntry ? 'live' : 'warn'}`}>{search.pitExitReachableFromPitEntry ? 'Reachable' : 'Not reachable'}</span>
-                  Pit exit (vertex {circuit.pitExitVertex}) from pit entry (vertex {circuit.pitEntryVertex}), checked with BFS by <code>graph_reachable</code> when the circuit loads.</p>
+                  Pit exit (vertex {circuit.pitExitVertex}) from pit entry (vertex {circuit.pitEntryVertex}), worked out with BFS by <code>graph_reachable</code> in C, with this search.</p>
               ) : <p className="note">—</p>}
             </div>
           </section>

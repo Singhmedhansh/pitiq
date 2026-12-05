@@ -234,6 +234,7 @@ void dlist_to_json(const DList *list, JsonWriter *out)
     json_key_int(out, "size", list->size);
     json_key_int(out, "head", list->head == NULL ? -1 : list->head->id);
     json_key_int(out, "tail", list->tail == NULL ? -1 : list->tail->id);
+    json_key_bool(out, "truncated", count < list->size);   /* drawings show at most SNAPSHOT_LIMIT nodes */
     json_key(out, "nodes");
     json_begin_array(out);
     for (int32_t i = 0; i < count; i++) {

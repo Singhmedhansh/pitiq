@@ -2,14 +2,14 @@
 
 PitIQ is a Formula 1 race strategy simulator built for the RVCE 3rd-semester CSE (AI & ML) Data Structures and Applications project-based learning course.
 
-Every decision in the simulation is made by a data structure written in ISO C17:
+Every part of the race is held in a data structure written in ISO C17, chosen for how it is used:
 - a binary min-heap decides which event happens next;
 - a doubly linked list holds the running order;
 - an N-ary tree with an explicit stack searches for pit strategies;
 - an AVL tree indexes every lap;
 - graphs model each circuit.
 
-The same C code runs in two places. A native command-line program serves as the mandatory fallback. A WebAssembly build drives a seven-page web application, where each structure can be stepped through line by line against its real C source.
+The same C code runs in two places. A native command-line program serves as the mandatory fallback. A WebAssembly build drives a seven-page web application, where each structure can be stepped through, one instrumented step at a time, against its real C source.
 
 The model is simplified and every team and driver is fictional. This is not real F1 data.
 
@@ -17,9 +17,9 @@ The model is simplified and every team and driver is fictional. This is not real
 
 | Path | What it is |
 |---|---|
-| `engine/` | The C17 engine: 43 `.c` files, one per header in `engine/include/pitiq/` |
+| `engine/` | The C17 engine: 43 `.c` files in `engine/src/`, each with its header in `engine/include/pitiq/` (`sector.h` is a header-only type) |
 | `engine/cli/` | The native command-line program (`pitiq`) |
-| `engine/tests/` | 70 Unity test cases in 9 files, plus golden-output CLI tests |
+| `engine/tests/` | 86 Unity test cases in 9 files, plus golden-output CLI tests |
 | `engine/api/pitiq_api.c` | The functions exported to JavaScript (WASM build only) |
 | `web/` | Next.js static site; `web/public/pitiq.wasm` is the compiled engine |
 | `scripts/` | Test runner, WASM build, native-vs-WASM equivalence check, table generators |
@@ -74,7 +74,7 @@ The site works offline after one visit, through a service worker that precaches 
 - **Strategy results are never called "optimal".** They are reported as "exhaustive within constraints" or "budget-limited, best found".
 - **Benchmarks are measured, not written down.** They report the median and IQR after warm-ups, with exact operation counts and the timer resolution.
 - **The engine is integer-only and deterministic.** Full races give byte-identical event logs natively (gcc and clang) and in WebAssembly: 120/120 comparisons over 3 circuits × 20 seeds (`node scripts/equivalence.mjs`).
-- **Every C source file's SHA-256 is compiled into the WASM.** The web build refuses a stale engine, and the DSA Laboratory shows whether the source it displays matches the compiled engine.
+- **Every C source file's SHA-256 is compiled into the WASM, plus one fingerprint of all headers and the API file.** The web build refuses a binary built from other sources, and the DSA Laboratory shows whether the source it displays matches the compiled engine.
 
 ## Deployment
 

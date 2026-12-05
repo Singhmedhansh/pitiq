@@ -19,16 +19,16 @@ PitIQ is a discrete-event simulator of a Formula 1 race, together with a search 
 - drivers in hash tables;
 - circuits as graphs.
 
-Strategies are found by a depth-first search over an N-ary decision tree, using an explicit stack and branch and bound with an admissible lower bound. The best K plans are kept in a bounded max-heap.
+Strategies are found by a depth-first search over the (implicit) N-ary tree of pit plans, using an explicit stack and branch and bound with an admissible lower bound. The best K plans are kept in a bounded max-heap, and the explored part of the tree is recorded as an N-ary tree for display and traversal.
 
-The same C sources build a native command-line program and a WebAssembly module, and the WebAssembly module drives a seven-page web application. In it, every structure can be stepped through line by line against its real C source; the source is verified by SHA-256 against the compiled engine.
+The same C sources build a native command-line program and a WebAssembly module, and the WebAssembly module drives a seven-page web application. In it, every structure can be stepped through, one instrumented step at a time, against its real C source; the source is verified by SHA-256 against the compiled engine.
 
 Correctness is supported by:
-- 70 unit tests run under four compiler configurations, including AddressSanitizer and UndefinedBehaviorSanitizer;
+- 86 unit tests run under four compiler configurations, including AddressSanitizer and UndefinedBehaviorSanitizer;
 - byte-identical event logs from gcc, clang and WebAssembly (120 of 120 comparisons);
 - end-to-end tests of the web application, covering accessibility and offline use.
 
-Six benchmarks compare each chosen structure with a simpler alternative. For example, the AVL tree searches 129× faster than an unbalanced BST on 10,000 laps that arrive in increasing order, and the heap extracts events 34× faster than a linear scan at 10,000 pending events. One comparison, linear against circular queue, shows no measurable difference at the sizes used, and the report says so.
+Six benchmarks compare each chosen structure with a simpler alternative. For example, the AVL tree searches 122× faster than an unbalanced BST on 10,000 laps that arrive nearly sorted, and the heap extracts events 28× faster than a linear scan at 10,000 pending events. One comparison, linear against circular queue, shows no consistent difference at the sizes used (0.7× to 1.5×, within run-to-run variation), and the report says so.
 
 ---
 
@@ -46,7 +46,7 @@ PitIQ makes each such choice explicit and measurable, and lets the reader watch 
 
 ### 1.2 Objectives
 
-1. Implement the data structures of the syllabus (Units I–V) in ISO C17, with documented complexity and memory ownership.
+1. Implement the core data structures of the syllabus (Units I–V) in ISO C17, with documented complexity and memory ownership. §7 lists the syllabus topics not covered.
 2. Use each structure for a real job inside one working program, not as a standalone demo.
 3. Make the simulation deterministic, so results can be reproduced and tested exactly.
 4. Provide a native command-line program (mandatory fallback) and a browser front end that runs the same C code.
@@ -69,16 +69,16 @@ The race model is a simplification; all teams and drivers are fictional, and cir
 | I | Doubly linked list | Running order; overtakes swap adjacent nodes | `dsa/dlist.c` |
 | I | Circular linked list | Sectors of a lap | `dsa/clist.c` |
 | II | Stack (array, linked) | Strategy DFS; undo and redo in the plan editor | `dsa/array_stack.c`, `dsa/linked_stack.c` |
-| II | Queue (simple, circular) | BFS and level-order; engine outbox; rolling telemetry | `dsa/simple_queue.c`, `dsa/circular_queue.c` |
-| II | Priority queue | Future race events | `dsa/priority_queue.c` |
-| III | Binary heap; heap sort | Event queue; bounded top-K; sorting benchmark samples | `dsa/binary_heap.c`, `dsa/sort.c` |
-| III | Binary tree traversals | Pre-, in-, post-order (recursive), level-order (queue) | `dsa/traversal.c` |
-| III/IV | BST, AVL tree | Index of laps by lap time | `dsa/bst.c`, `dsa/avl.c` |
-| IV | N-ary tree; backtracking; branch and bound | Strategy decision tree and search | `dsa/nary_tree.c`, `strategy/strategy_search.c` |
+| III | Queue (simple, circular) | BFS and level-order; engine outbox; rolling telemetry | `dsa/simple_queue.c`, `dsa/circular_queue.c` |
+| III | Priority queue | Future race events | `dsa/priority_queue.c` |
+| V | Binary heap; heap sort | Event queue; bounded top-K; sorting benchmark samples | `dsa/binary_heap.c`, `dsa/sort.c` |
+| IV | Binary tree traversals | Pre-, in-, post-order (recursive), level-order (queue) | `dsa/traversal.c` |
+| IV / V | BST (IV), AVL tree (V) | Index of laps by lap time | `dsa/bst.c`, `dsa/avl.c` |
+| IV / II | N-ary tree (IV); backtracking and branch and bound with a stack (II) | Strategy decision tree and search | `dsa/nary_tree.c`, `strategy/strategy_search.c` |
 | V | Hashing (chaining, open addressing) | Driver and team lookup by code | `dsa/hash_chaining.c`, `dsa/hash_open.c` |
 | V | Graphs (list, matrix); BFS, DFS | Circuits; pit-lane reachability | `dsa/graph_*.c` |
 
-Counted honestly, that is **7 structure families** (list, stack, queue, heap, tree, graph, hash table) in **16 separate implementations**. The algorithms (sorting, traversals, BFS, DFS, branch and bound) are counted separately. DSA_SYLLABUS_MAPPING.md has the full mapping.
+Unit numbers follow the syllabus mapping this project was planned against (DSA_SYLLABUS_MAPPING.md): I lists and memory, II stacks, III queues, IV trees, V heaps, AVL trees, graphs and hashing. Counted honestly, that is **7 structure families** (list, stack, queue, heap, tree, graph, hash table) in **16 separate implementations**. The algorithms (sorting, traversals, BFS, DFS, branch and bound) are counted separately. DSA_SYLLABUS_MAPPING.md has the full mapping.
 
 ---
 
@@ -106,7 +106,7 @@ The browser runs three engine instances in separate Web Workers:
 
 The page never blocks while these run.
 
-JavaScript contains **no** data-structure or algorithm code. It reads results as JSON snapshots, or reads the per-frame race state directly from a fixed-layout C struct. The struct's offsets are pinned with `_Static_assert` and checked by a unit test.
+JavaScript contains **no** data-structure implementations and none of the simulation or search; it only formats and draws (for example, it sorts chart points and orders queue slots for display). It reads results as JSON snapshots, or reads the per-frame race state directly from a fixed-layout C struct. The struct's offsets are pinned with `_Static_assert` and checked by a unit test.
 
 ### 3.2 Discrete-event simulation
 
@@ -126,9 +126,9 @@ The heap orders events by the key `(time_us, event_class, car_id, sequence)`. Ti
 
 | Mechanism | Effect |
 |---|---|
-| All times are `int64_t` microseconds; probabilities are parts per 2³² | No floating-point differences between compilers or platforms |
+| All times are `int64_t` microseconds; probabilities are integers in parts per 10,000 | No floating-point differences between compilers or platforms |
 | Sigmoid and exponential functions are precomputed integer lookup tables | No `exp()` in the engine |
-| PCG32 generators seeded with SplitMix64, one stream per purpose (pace, overtakes, incidents, weather, pit crew) | Turning one feature off does not change the random draws of the others |
+| PCG32 generators seeded with SplitMix64, one stream per purpose (pace, overtakes, incidents, weather, pit crew, strategy choice, retirements) | Turning one feature off does not change the random draws of the others |
 | Total order on events | Ties are resolved identically every time |
 
 The result: the same seed gives the same race everywhere. Full race logs are compared natively (gcc and clang) and in WebAssembly for 3 circuits × 20 seeds, and all 120 comparisons are byte-identical (§6).
@@ -141,7 +141,7 @@ Every allocation passes through counting wrappers (`pitiq_malloc` and friends). 
 - a `Race` owns all structures of one race;
 - across the WebAssembly boundary, JavaScript owns only the buffers it allocated through `api_alloc`.
 
-Every structure's creation path is tested with allocation failures and must neither leak nor crash.
+Every data-structure module and race creation is tested with allocation failures and must neither leak nor crash. During a race, an allocation failure does not stop the race: lap-index entries that cannot be stored are counted (`lapIndexDropped`), and a test makes every allocation fail mid-race.
 
 ---
 
@@ -149,7 +149,7 @@ Every structure's creation path is tested with allocation failures and must neit
 
 ### 4.1 Running order: doubly linked list
 
-An overtake swaps two adjacent cars. In a doubly linked list this is O(1), with exactly six pointer writes (a test asserts the count). A retirement unlinks a node in O(1).
+An overtake swaps two adjacent cars. In a doubly linked list this is O(1), with six pointer writes (see the code; a test checks the counter the function keeps). Swapping two adjacent array elements would also be O(1); the list's real advantage is that every car keeps a stable node, so a retirement unlinks in O(1) and no other car moves.
 - An array would need O(n) element shifts for each retirement.
 - A singly linked list would need an O(n) walk to find the predecessor.
 
@@ -157,29 +157,29 @@ The Overview page animates the six writes from a trace recorded by the C code.
 
 ### 4.2 Event queue: binary min-heap
 
-One extract-min and one or more inserts happen per event, and both cost O(log n). The benchmark compares the heap with an unsorted array, which inserts in O(1) but scans in O(n) to find the earliest. The speedup grows with n: 1.0× at 100 events, 5.6× at 1,000, 34× at 10,000. A race itself keeps only 20 to 30 pending events; at that size the choice matters little, and the benchmark shows this too.
+One extract-min and one or more inserts happen per event, and both cost O(log n). The benchmark compares the heap with an unsorted array, which inserts in O(1) but scans in O(n) to find the earliest. The speedup grows with n: at 100 events the heap is actually slightly slower (0.8×), then 4.7× at 1,000 and 28× at 10,000. A race itself keeps only 20 to 30 pending events; at that size the choice matters little, and the benchmark shows this too.
 
 ### 4.3 Lap index: BST against AVL tree
 
-As tyres wear, lap times mostly *increase*, so inserting laps in arrival order is close to the worst case for an unbalanced BST. At 10,000 laps:
+Laps arrive nearly sorted by time (in the benchmark's data, about 1 ms faster each lap as fuel burns off). Sorted input, in either direction, is the worst case for an unbalanced BST. At 10,000 laps:
 
 | Tree | Height | Search (median per run) | Operations |
 |---|---|---|---|
-| Unbalanced BST | 7,567 | 85.2 ms | 38,226,770 |
-| AVL | 14 | 0.661 ms | 123,718 |
+| Unbalanced BST | 7,567 | 86.6 ms | 38,226,770 |
+| AVL | 14 | 0.708 ms | 123,718 |
 
 The AVL tree pays for this with rotations during insertion. These are counted and shown on the Performance page.
 
 ### 4.4 Strategy search: N-ary tree, stack, branch and bound, bounded max-heap
 
-A plan is a sequence of stints, each a (compound, length) pair. The choices form an N-ary tree with one level per stint, stored as first-child / next-sibling.
+A plan is a sequence of stints, each a (compound, end lap) pair. The choices form an N-ary tree with one level per stint. The search walks this tree *implicitly*: each partial plan is a frame on the explicit stack. The explored nodes are recorded in an N-ary tree (first-child / next-sibling, up to a display limit) for the Strategy Lab's picture and traversals.
 
-**Search.** Iterative depth-first search with an explicit array stack. Being iterative, the search can stop after a node budget and resume in the next batch. That keeps the browser responsive, which recursion could not do.
+**Search.** Iterative depth-first search with an explicit array stack. Being iterative, the search can stop after a batch of nodes and resume exactly where it left off. In the browser it runs in its own Web Worker; batching lets it report progress, honour a node budget and give way to a newer request.
 
-**Rules.** A legal plan has at most 3 stops, uses at least two dry compounds, and keeps each stint within its compound's maximum length.
+**Rules.** A legal plan uses at least two dry compounds in a dry race, keeps each stint within its compound's maximum length, makes every fresh stint at least 5 laps, and has no more stops than the caller allows (the Strategy Lab allows up to 4, default 3; cars in the race plan with at most 2 more and 3 in total).
 
-**Lower bound.** For a partial plan ending at lap *l*, the bound adds three things to the time so far:
-- the remaining laps at the fastest compound's pace, with no tyre wear and no more stops;
+**Lower bound.** For a partial plan ending at lap *l*, the bound adds two things to the time so far:
+- the remaining laps at base pace plus the driver's offset on the fastest compound (weather included), with no tyre wear and no more stops;
 - the fuel effect, from prefix sums in O(1).
 
 Every real completion is at least as slow, so the bound is admissible.
@@ -188,15 +188,15 @@ Every real completion is at least as slow, so the bound is admissible.
 
 **Top K.** The best K plans are kept in a *max*-heap of size K, whose root is the worst plan kept. A new plan is accepted or rejected against the root in O(log K) time with O(K) memory.
 
-**Correctness.** A unit test enumerates every plan on the grid by brute force, independently, and checks that branch and bound returns the same top K.
+**Correctness.** An independent brute force on small races (8–15 laps, 1–3 stops) gives the same top-K times as branch and bound, and at 53 laps the search returns the same top K with pruning on and off. In the independent review (§6.2), 400 further randomised comparisons against a brute force found no mismatch, and 1,900 runs confirmed that stopping and resuming gives identical results.
 
-**Value of the search.** The search is compared with a fixed rule: the fewest equal stints that are legal, alternating medium and hard.
+**Value of the search.** The search is compared with a fixed rule, with no search: the fewest stops that give a legal plan, with the remaining laps shared equally (fresh stints at least 5 laps), alternating medium and hard.
 
 | Circuit | Fixed rule | Tree search | Predicted gain | Nodes | Search time (native) |
 |---|---|---|---|---|---|
-| Monza (53 laps) | 4,442.411 s | 4,434.796 s | 7.616 s | 803,595 | 17.7 ms |
-| Silverstone | 4,728.198 s | 4,719.449 s | 8.749 s | 836,160 | 17.9 ms |
-| Monaco (78 laps) | 5,911.493 s | 5,893.908 s | 17.585 s | 3,000,098 | 54.8 ms |
+| Monza (53 laps) | 4,442.556 s | 4,434.796 s | 7.760 s | 803,595 | 18.7 ms |
+| Silverstone (52 laps) | 4,728.198 s | 4,719.449 s | 8.749 s | 836,160 | 18.9 ms |
+| Monaco (78 laps) | 5,911.493 s | 5,893.908 s | 17.585 s | 3,000,098 | 61.7 ms |
 
 These are predicted times under the strategy model, not real-race predictions.
 
@@ -209,13 +209,14 @@ These are predicted times under the strategy model, not real-race predictions.
 - **Hash tables:**
   - Chaining uses FNV-1a and doubles the bucket count above load factor 0.75.
   - Open addressing uses linear probing, with tombstones on deletion.
-  - On lookup by code, chaining is 782× faster than a linear search along the list at 10,000 entries.
+  - On lookup by code, chaining is 815× faster than a linear search along the list at 10,000 entries.
 - **Graphs:**
   - Each circuit is stored both as an adjacency list and as an adjacency matrix.
   - BFS uses a queue and DFS an explicit stack.
   - The Circuit Explorer shows the cells each representation reads: O(V + E) against O(V²).
-  - Pit-lane reachability is checked with BFS when the circuit loads.
-- **Heap sort:** sorts the benchmark's own timing samples. Compared with bubble sort at 5,000 items it is 69× faster (25.5 ms against 0.372 ms).
+  - Pit-lane reachability (`graph_reachable`, a BFS) is reported with every search in the CLI and the Circuit Explorer.
+  - Honestly: the race itself moves cars through the circular sector list. The graph is used to explore and analyse the circuits, not to drive the simulation.
+- **Heap sort:** sorts the benchmark's own timing samples. Compared with bubble sort at 5,000 items it is 63× faster (26.1 ms against 0.414 ms).
 
 ---
 
@@ -251,23 +252,42 @@ The web application is Next.js 16 exported as a static site, with React 19 and M
 
 | Check | What it shows | Result (2026-12-05) |
 |---|---|---|
-| Unity unit tests, 9 files | Every structure's operations, edge cases, allocation failures; simulation properties (same seed same race, safety-car rules, pit effects, two-compound rule); strategy against brute force | 70/70 pass |
+| Unity unit tests, 9 files | Every structure's operations, edge cases, allocation failures; simulation properties (same seed same race, safety-car rules, pit effects, two-compound rule, queued stops obey the current plan, independent random streams, out of memory mid-race); strategy against brute force; a regression test for each review finding | 86/86 pass |
 | Four configurations | gcc, clang, gcc + ASan/UBSan, clang + ASan/UBSan | All pass, no sanitizer reports |
 | CLI golden test | A scripted session's output matches the recorded one | Pass |
 | Native vs WebAssembly | Full-race event logs byte-identical: 3 circuits × 20 seeds × {gcc, clang} | 120/120 identical |
-| Web unit tests (Vitest) | C struct layout matches the TypeScript reader; frames match the engine's JSON; displayed C source matches the compiled hashes | 8/8 pass |
-| End-to-end tests (Playwright) | Every page loads and runs the engine; no serious accessibility violations (axe, WCAG 2.1 AA rules); faculty demo path; visualization accuracy; offline | See `reports/` |
+| Web unit tests (Vitest) | C struct layout matches the TypeScript reader; frames match the engine's JSON; displayed C source matches the compiled hashes; a race rebuilt in a second engine with the user's interventions equals the live one | 9/9 pass |
+| End-to-end tests (Playwright, headless Chrome) | Every page loads and runs the engine; no serious or critical accessibility violations (axe, WCAG 2.1 AA rules); the faculty demo path; visualization accuracy (tower order equals the engine's list after the order has changed; BFS visits every vertex once); offline; an open tab survives a redeploy | 13/13 pass |
 | Offline test | One online visit, then every page with the network cut | All pages pass |
 
 ### 6.1 Defects found and fixed
 
-Testing found real defects. Each was fixed and given a regression test; no test was weakened to pass.
+Testing found real defects. Each was fixed and, except the tuning change (4), given a regression test. No test was weakened to pass.
 
 1. **Mid-swap list snapshot looped forever.** Drawing the list in the middle of a swap followed a temporary pointer cycle; AddressSanitizer reported running out of memory. Snapshots now collect nodes safely.
-2. **AVL rotation traces were recorded too early.** They were recorded before the new node was linked to its parent, so the picture was wrong. They are now deferred until after the link.
+2. **AVL rotation traces were recorded too early.** They were recorded before the rotated subtree was re-attached to its parent, so the picture was wrong. They are now deferred until after the re-attachment.
 3. **Pre-race plans broke the two-compound rule.** The planned start tyre was counted as already used, so a soft-soft-soft plan passed. This was found from a screenshot.
 4. **Monaco had about 80 on-track passes per race.** Overtaking difficulty was retuned (0.3, 0.6 and 2.2 s).
 5. **The strategy baseline was illegal at Monaco.** "One stop at half distance" means 39 laps on mediums, which is past the tyre's limit. Its evaluation returned an error value (−1), and the benchmark subtracted that as a time, reporting a gain of −5,893 s. The baseline was redefined as the fewest legal equal stints, and the benchmark now refuses to compute a gain from an invalid plan.
+
+### 6.2 Independent review
+
+At the end, four reviewers that had not seen the work being written examined the project:
+- memory safety and data-structure correctness;
+- simulation, strategy search and determinism;
+- the WebAssembly boundary and the web application;
+- the accuracy of these documents.
+
+They reproduced every finding they marked confirmed. All confirmed findings were fixed; each code fix has a regression test that fails on the old code and passes on the new. The most important were:
+
+| Area | Finding | Fix |
+|---|---|---|
+| Simulation | A pit stop queued when a car crossed the line could run against a plan replaced in the same instant (safety car, weather, or a plan applied by the user): 167 off-plan stops in 900 test races | The stop re-checks the plan in force when it runs |
+| Simulation | Retirements shared the incident random stream, so turning retirements off moved safety cars | Retirements have their own stream |
+| Strategy | A plan with laps past the finish was read out of bounds before being rejected; the fixed baseline was often illegal mid-race | Laps validated first; baseline rebuilt on the evaluator's own rules |
+| Data structures | Heap overflow in BFS/DFS with parallel edges; DFS memory O(V²) instead of O(V + E); heap and hash tables with capacity 0; open-addressing table growing under insert/erase churn; a circular-list trace snapshot showing a node twice | Simple graphs only, E + 1 stack, capacity checks, rebuild-in-place for tombstones, snapshot after the size update |
+| Web | The strategy worker rebuilt the race without the user's interventions; a service-worker update could break open tabs; a search result could be shown under another car's name | Interventions replayed with their event count and clock; updates wait for a reload; results tagged with their car |
+| Documents | Several statements did not match the code (probability units, when reachability is checked, which way the benchmark's lap times run, how the N-ary tree is used) | Corrected throughout |
 
 ---
 
@@ -278,6 +298,7 @@ Testing found real defects. Each was fixed and given a regression test; no test 
 - Intermediate and wet tyres are not modelled; rain is a demonstration of re-planning.
 - Strategy results depend on the plan grid, the stop limit and the model. They are the best plans *within those constraints*.
 - Browser benchmark times depend on the device. The operation counts are the portable comparison.
+- **Syllabus topics not covered** (identified by the documentation review against a typical VTU/RVCE syllabus): infix to postfix conversion and postfix evaluation; recursion as a topic in its own right (factorial, Tower of Hanoi); threaded binary trees and expression trees; polynomial and sparse-matrix linked lists; deques and multiple stacks in one array; linear and binary search on arrays; insertion, selection, quick, merge and radix sort; other hash functions and quadratic or double probing.
 
 ## 8. Future work
 
@@ -289,7 +310,7 @@ Testing found real defects. Each was fixed and given a regression test; no test 
 
 ## 9. Conclusion
 
-PitIQ shows each data structure in the syllabus doing a job it suits, inside one deterministic program, written in plain C and verified in several independent ways. The measurements support the textbook complexities where the sizes are large enough, and the project reports plainly where they are not. Because everything can be stepped through against its real source, the program also serves as a teaching tool.
+PitIQ shows the core data structures of the syllabus each doing a job it suits, inside one deterministic program, written in plain C and verified in several independent ways. The measurements support the textbook complexities where the sizes are large enough, and the project reports plainly where they are not. Because everything can be stepped through against its real source, the program also serves as a teaching tool.
 
 ## References
 

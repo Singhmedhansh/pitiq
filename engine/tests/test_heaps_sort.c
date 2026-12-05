@@ -258,6 +258,27 @@ static void test_heap_sort_and_bubble_sort_match_reference(void)
     }
 }
 
+/* Review findings 2 and 3: a heap with capacity 0 and a negative build count. */
+static void test_heap_after_destroy_and_bad_build(void)
+{
+    BinaryHeap heap;
+    TEST_ASSERT_TRUE(binary_heap_create(&heap, HEAP_MIN, 4, 0));
+    binary_heap_destroy(&heap);
+    /* Used to "grow" from 0 to 0 and write past a 1-byte block. */
+    TEST_ASSERT_TRUE(binary_heap_insert(&heap, item(5, 0)));
+    TEST_ASSERT_TRUE(binary_heap_insert(&heap, item(3, 1)));
+    HeapItem out;
+    TEST_ASSERT_TRUE(binary_heap_extract(&heap, &out));
+    TEST_ASSERT_EQUAL_INT64(3, out.primary);
+    TEST_ASSERT_FALSE(binary_heap_build(&heap, NULL, -3));
+    TEST_ASSERT_EQUAL_INT32(1, heap.size);
+    binary_heap_destroy(&heap);
+    HeapItem three[3] = {item(9, 0), item(1, 1), item(4, 2)};
+    TEST_ASSERT_TRUE(binary_heap_build(&heap, three, 3));      /* build on a destroyed heap */
+    TEST_ASSERT_TRUE(binary_heap_check(&heap));
+    binary_heap_destroy(&heap);
+}
+
 int main(void)
 {
     UNITY_BEGIN();
@@ -268,5 +289,6 @@ int main(void)
     RUN_TEST(test_priority_queue_tie_breaking_all_720_orders);
     RUN_TEST(test_priority_queue_same_key_fifo_by_sequence);
     RUN_TEST(test_heap_sort_and_bubble_sort_match_reference);
+    RUN_TEST(test_heap_after_destroy_and_bad_build);
     return UNITY_END();
 }

@@ -4,6 +4,10 @@
 // contents, so a new build replaces the old cache instead of mixing with it.
 //   - Navigations: network first (fresh when online), cached page when offline.
 //   - Everything else: cache first (build files are content-hashed or versioned).
+//   - Updates: a new worker installs alongside the old one and WAITS. Pages that
+//     are open keep the old worker and the old cache (their chunk files and
+//     engine must not change under them). It takes over when every tab has
+//     closed, or when an open tab chooses "Reload" (it posts SKIP_WAITING).
 import { createHash } from 'node:crypto';
 import { readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { join, relative } from 'node:path';
@@ -35,13 +39,19 @@ const CACHE = 'pitiq-${version}';
 const PRECACHE = ${JSON.stringify(urls)};
 
 self.addEventListener('install', (event) => {
-  event.waitUntil(caches.open(CACHE).then((cache) => cache.addAll(PRECACHE)).then(() => self.skipWaiting()));
+  event.waitUntil(caches.open(CACHE).then((cache) => cache.addAll(PRECACHE)));
+});
+
+self.addEventListener('message', (event) => {
+  if (event.data === 'SKIP_WAITING') self.skipWaiting();
 });
 
 self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches.keys()
       .then((keys) => Promise.all(keys.filter((key) => key.startsWith('pitiq-') && key !== CACHE).map((key) => caches.delete(key))))
+      // Only reached once no page uses the old worker any more, so deleting its
+      // cache cannot break an open tab.
       .then(() => self.clients.claim()),
   );
 });
@@ -53,8 +63,11 @@ self.addEventListener('fetch', (event) => {
     event.respondWith(
       fetch(request)
         .then((response) => {
-          const copy = response.clone();
-          caches.open(CACHE).then((cache) => cache.put(request, copy));
+          // Keep only good pages: an error page must never replace a cached one.
+          if (response.ok && response.type === 'basic') {
+            const copy = response.clone();
+            event.waitUntil(caches.open(CACHE).then((cache) => cache.put(request, copy)));
+          }
           return response;
         })
         .catch(async () => {

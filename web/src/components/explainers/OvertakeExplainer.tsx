@@ -15,7 +15,7 @@ function consistent(nodes: Node[]): boolean {
 /**
  * Explainer 1: an overtake in the standings list. Driven by the engine's
  * "dlist" demonstration trace. Pointers are drawn from the snapshot of each
- * step, so the six pointer writes appear one at a time; cars only slide to
+ * step, so the six pointer writes appear two at a time (three steps); cars only slide to
  * their new places once the list is consistent again.
  */
 export function OvertakeExplainer() {

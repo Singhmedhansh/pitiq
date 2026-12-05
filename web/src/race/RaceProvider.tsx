@@ -133,7 +133,13 @@ export function RaceProvider({ children }: { children: React.ReactNode }) {
         busy.current = true;
         simClient().call<{ frameBuffer: ArrayBuffer; log: LogEntry[] }>('tick', [elapsed * 1000 * speedRef.current, logCount.current])
           .then(apply)
-          .catch((reason: Error) => setError(reason.message))
+          .catch((reason: Error) => {
+            // Stop the clock and show the problem instead of retrying every frame.
+            playingRef.current = false;
+            setPlayingState(false);
+            setError(reason.message);
+            setStatus('error');
+          })
           .finally(() => { busy.current = false; });
       }
       handle = requestAnimationFrame(loop);

@@ -10,7 +10,8 @@
  * into `out_ids` (at most `capacity` of them) and returns how many it
  * wrote. The DSA Laboratory animates exactly this order. The first three
  * are recursive; level-order uses the SimpleQueue from simple_queue.h.
- * All are O(n) time; recursion uses O(h) stack, level-order O(width) queue.
+ * All are O(n) time; recursion uses O(h) stack. Level-order allocates a
+ * SimpleQueue of capacity n (a simple queue cannot reuse slots), so O(n) space.
  */
 #ifndef PITIQ_DSA_TRAVERSAL_H
 #define PITIQ_DSA_TRAVERSAL_H

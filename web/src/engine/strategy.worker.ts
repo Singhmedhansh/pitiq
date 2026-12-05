@@ -6,6 +6,7 @@
 import { serve } from './rpc';
 import { getEngine, type Engine } from './wasm';
 import type { RaceSetup } from './types';
+import { flags, replay, type Intervention } from './replay';
 
 const BATCH = 5000;
 let engine: Engine;
@@ -14,23 +15,36 @@ let raceKey = '';
 let latestRequest = 0;
 let sendProgress: (id: number, progress: unknown) => void = () => {};
 
-const flags = (s: RaceSetup) => (s.incidents ? 1 : 0) | (s.weather ? 2 : 0) | (s.retirements ? 4 : 0);
 const yieldToMessages = () => new Promise((resolve) => setTimeout(resolve, 0));
 
 export interface SearchRequest {
-  setup: RaceSetup; eventsProcessed: number; carId: number;
+  setup: RaceSetup; eventsProcessed: number; clockUs: number; interventions: Intervention[]; carId: number;
   maxStops: number; lapStep: number; topK: number; budget: number; displayNodes: number; useBound: boolean;
 }
 
-async function reach(setup: RaceSetup, events: number) {
-  const key = JSON.stringify(setup);
-  if (!race || key !== raceKey || engine.exports.api_race_events_processed(race) > events) {
+// Rebuilds the simulation worker's race here: same setup, then each user
+// intervention at the event count and clock where it happened, then on to the
+// requested point. The copy is reused while the setup and interventions only
+// grow; otherwise it is rebuilt from the start.
+let applied = 0;
+async function reach(request: SearchRequest) {
+  const key = JSON.stringify(request.setup);
+  const interventionsKey = JSON.stringify(request.interventions.slice(0, applied));
+  const reusable = race && key === raceKey && interventionsKey === appliedKey
+    && engine.exports.api_race_events_processed(race) <= (request.interventions[applied]?.at ?? request.eventsProcessed);
+  if (!reusable) {
     if (race) engine.exports.api_race_destroy(race);
+    const setup = request.setup;
     race = engine.exports.api_race_create(setup.seed, setup.circuitId, setup.laps, setup.cars, flags(setup), 2);
+    if (!race) throw new Error('The engine refused this race configuration.');
     raceKey = key;
+    applied = 0;
   }
-  engine.exports.api_race_replay_to(race, events);
+  replay(engine, race, { eventsProcessed: request.eventsProcessed, clockUs: request.clockUs }, request.interventions, applied);
+  applied = request.interventions.length;
+  appliedKey = JSON.stringify(request.interventions);
 }
+let appliedKey = '[]';
 
 serve({
   async init() {
@@ -39,7 +53,7 @@ serve({
   },
   async search(request: SearchRequest, requestId: number) {
     latestRequest = requestId;
-    await reach(request.setup, request.eventsProcessed);
+    await reach(request);
     const search = engine.exports.api_strategy_begin(race, request.carId, request.maxStops, request.lapStep,
       request.topK, request.budget, request.displayNodes, request.useBound ? 1 : 0);
     if (!search) throw new Error('No strategy can be searched from this point (the race may be nearly over).');

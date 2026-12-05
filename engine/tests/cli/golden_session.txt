@@ -188,4 +188,4 @@ Processed 201 events. Leader on lap 15 of 53.
   [lap 13  19:22.182] RAM passes BRE (in the pits)
 
 >  digest
-{"seed":2026,"circuit":0,"events":902,"logCount":90,"logHash":3902338460,"clockUs":1370332063,"order":["OKA","CAS","VAR","NOV","LIN","ARA","NWO","DUA","MOR","MEH","HAD","RIC","PET","BEN","SAL","HAL","RAM","BRE","WEB","FOR"]}
+{"seed":2026,"circuit":0,"events":902,"logCount":90,"logHash":1892616319,"clockUs":1370332063,"order":["OKA","CAS","VAR","NOV","LIN","ARA","NWO","DUA","MOR","MEH","HAD","RIC","PET","BEN","SAL","HAL","RAM","BRE","WEB","FOR"]}

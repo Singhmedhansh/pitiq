@@ -58,7 +58,19 @@ int32_t graph_list_add_vertex(GraphList *graph, const char *name, VertexKind kin
 /* @lab:begin graph_list_add_edge */
 bool graph_list_add_edge(GraphList *graph, int32_t from, int32_t to, int32_t length_m, EdgeKind kind)
 {
-    if (from < 0 || from >= graph->vertex_count || to < 0 || to >= graph->vertex_count) {
+    /* A length of 0 means "no edge" in the matrix form, so it is refused here
+       too; both representations must describe the same graph. */
+    if (from < 0 || from >= graph->vertex_count || to < 0 || to >= graph->vertex_count || length_m <= 0) {
+        return false;
+    }
+    /* Find the place in the vertex's edge list, kept sorted by `to`.
+       A second edge from -> to (a parallel edge) is refused: this is a simple
+       graph, and the searches rely on out-degree <= V. */
+    GraphEdge **link = &graph->vertices[from].edges;
+    while (*link != NULL && (*link)->to < to) {
+        link = &(*link)->next;
+    }
+    if (*link != NULL && (*link)->to == to) {
         return false;
     }
     GraphEdge *edge = pitiq_malloc(sizeof *edge);
@@ -69,12 +81,6 @@ bool graph_list_add_edge(GraphList *graph, int32_t from, int32_t to, int32_t len
     edge->to = to;
     edge->length_m = length_m;
     edge->kind = kind;
-
-    /* Insert into the vertex's edge list, keeping it sorted by `to`. */
-    GraphEdge **link = &graph->vertices[from].edges;
-    while (*link != NULL && (*link)->to < to) {
-        link = &(*link)->next;
-    }
     edge->next = *link;
     *link = edge;
     graph->counters.pointer_writes += 2;

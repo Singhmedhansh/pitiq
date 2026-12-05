@@ -29,6 +29,9 @@ export default function DsaLabPage() {
   const [verified, setVerified] = useState<boolean | null>(null);
   const [traversal, setTraversal] = useState<{ order: string; ids: number[]; position: number } | null>(null);
   const captureTimer = useRef<number | null>(null);
+  const [captureNote, setCaptureNote] = useState('');
+  const entryIdRef = useRef('dlist');
+  entryIdRef.current = entryId;
   const liveKey = useRef('');
 
   useEffect(() => {
@@ -44,6 +47,8 @@ export default function DsaLabPage() {
     setStepping(false);
     setTraversal(null);
     setLive(null);
+    if (captureTimer.current || capturing) stopCapture();
+    setCaptureNote('');
     if (entry.live?.length) setSource({ kind: 'live', liveIndex: 0 });
     else if (entry.demos.length) loadDemo(entry.demos[0]);
   }, [entryId]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -65,15 +70,36 @@ export default function DsaLabPage() {
     }
   };
 
-  const capture = async (which: number) => {
+  // Capture waits for the next real operation on the chosen structure. It
+  // stops by itself if the race finishes, the structure is changed, the page
+  // closes, the user cancels, or nothing happens within two minutes.
+  const captureRun = useRef(0);
+  const frameRef = useRef(frame);
+  frameRef.current = frame;
+  const stopCapture = (message?: string) => {
+    captureRun.current++;
+    call('armTrace', [-1, 0]).catch(() => {});      // disarm in the engine too
+    if (captureTimer.current) clearTimeout(captureTimer.current);
+    captureTimer.current = null;
+    setCapturing(false);
+    setPlaying(false);
+    if (message) setCaptureNote(message);
+  };
+  const capture = async (which: number, entryAtStart: string) => {
+    const mine = ++captureRun.current;
+    const started = Date.now();
+    setCaptureNote('');
     setCapturing(true);
     await call('armTrace', [which, selectedCar]);
     if (!playing) setPlaying(true);
     const poll = async () => {
+      if (mine !== captureRun.current) return;
+      if (frameRef.current?.finished) { stopCapture('The race finished before that operation happened.'); return; }
+      if (Date.now() - started > 120_000) { stopCapture('Nothing happened within two minutes; try another operation.'); return; }
       const result = await call<{ captured: boolean; trace: TraceJson }>('trace');
+      if (mine !== captureRun.current || entryAtStart !== entryIdRef.current) return;
       if (result.captured && result.trace.steps.length > 0) {
-        setPlaying(false);
-        setCapturing(false);
+        stopCapture();
         setSource({ kind: 'trace', label: `Captured from the race at ${new Date().toLocaleTimeString()}`, origin: 'live race', trace: result.trace });
         setStep(0);
         return;
@@ -82,7 +108,7 @@ export default function DsaLabPage() {
     };
     poll();
   };
-  useEffect(() => () => { if (captureTimer.current) clearTimeout(captureTimer.current); }, []);
+  useEffect(() => () => { captureRun.current++; if (captureTimer.current) clearTimeout(captureTimer.current); }, []);
 
   const steps: TraceStep[] = source.kind === 'trace' ? source.trace.steps : [];
   useEffect(() => {
@@ -182,8 +208,10 @@ export default function DsaLabPage() {
               )}
               {source.kind === 'live' && liveSpec?.traceable && (
                 <div className="step-bar">
-                  <button className="button" onClick={() => capture(liveSpec.which)} disabled={capturing || frame?.finished}>{capturing ? 'Waiting for the operation…' : 'Capture the next operation'}</button>
-                  <span className="note">{liveSpec.captureHint} The race runs until it happens, then pauses.</span>
+                  {capturing
+                    ? <><span className="note" aria-live="polite">Waiting for the operation…</span><button className="button" onClick={() => stopCapture('Capture cancelled.')}>Cancel</button></>
+                    : <button className="button" onClick={() => capture(liveSpec.which, entryId)} disabled={frame?.finished}>Capture the next operation</button>}
+                  <span className="note">{captureNote || `${liveSpec.captureHint} The race runs until it happens, then pauses.`}</span>
                 </div>
               )}
               {source.kind === 'live' && entry.traversal && (
