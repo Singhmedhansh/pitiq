@@ -1,95 +1,98 @@
 PitIQ — Formula 1 race strategy simulator (native C17 build)
-Simulated model with fictional teams and drivers; not real F1 data.
-New race: Monza (simplified layout), 53 laps, 20 cars, seed 2026. Type 'help' for commands.
+2026 F1 grid; simulated performance, not real race telemetry.
+New race: Monza (simplified layout), 53 laps, 22 cars, seed 2026. Type 'help' for commands.
 
 > race laps 12
-Processed 701 events. Leader on lap 12 of 53.
+Processed 771 events. Leader on lap 12 of 53.
   ... 18 earlier events (use 'log N' to see more)
-  [lap  2   3:24.904] SAL passes RAM
-  [lap  2   3:47.115] DUA passes MOR
-  [lap  2   3:48.896] MEH passes RIC
-  [lap  2   3:49.693] HAD passes PET
-  [lap  2   4:12.405] Fastest lap: BRE on lap 3
-  [lap  3   4:17.067] NWO passes MOR
-  [lap  3   5:35.605] Fastest lap: BRE on lap 4
-  [lap  4   5:40.182] LIN passes ARA
-  [lap  4   5:44.555] BEN passes PET
-  [lap  5   7:33.527] NWO passes DUA
-  [lap  6   8:23.996] Fastest lap: OKA on lap 6
-  [lap  9  13:18.558] HAL passes RAM
+  [lap  2   2:51.425] PIA passes VER
+  [lap  2   2:52.444] HAD passes RUS
+  [lap  2   3:21.164] HAD passes ANT
+  [lap  2   3:24.584] HUL passes COL
+  [lap  2   3:47.255] SAI passes RUS
+  [lap  2   3:50.575] CAM passes COL
+  [lap  3   4:16.798] SAI passes ANT
+  [lap  3   4:20.348] CAM passes HUL
+  [lap  3   5:11.761] RUS passes ANT
+  [lap  3   5:35.532] Fastest lap: NOR on lap 4
+  [lap  4   6:15.103] BOR passes BEA
+  [lap  4   6:40.814] BOR passes COL
 
 >  standings
 
-Monza (simplified layout)  |  lap 12 of 53  |  GREEN  |  weather dry  |  race time 16:43.339  |  seed 2026
+Monza (simplified layout)  |  lap 12 of 53  |  GREEN  |  weather dry  |  race time 16:42.789  |  seed 2026
 Pos  Code Driver             Team                   Laps         Gap  Interval  T Age St   Last lap  Best lap
-  1  BRE  Lukas Brenner      Halcyon Motorsport       12       0.000         -  S  12  0   1:23.566  1:23.200 running
-  2  OKA  Hana Okada         Vantera Racing           11       2.015     2.015  S  11  0   1:23.634  1:23.175 running
-  3  CAS  Elio Castellan     Kestrel GP               11       4.783     2.768  S  11  0   1:23.762  1:23.603 running
-  4  VAR  Mateo Varga        Vantera Racing           11       6.588     1.805  M  11  0   1:23.891  1:23.724 running
-  5  NOV  Tomas Novak        Novara Corse             11       7.946     1.358  S  11  0   1:23.882  1:23.751 running
-  6  LIN  Freya Lindqvist    Kestrel GP               11       8.536     0.589  S  11  0   1:24.049  1:23.757 running
-  7  ARA  Kenji Arata        Novara Corse             11       9.309     0.773  S  11  0   1:24.036  1:23.938 running
-  8  NWO  Amara Nwosu        Halcyon Motorsport       11       9.728     0.418  S  11  0   1:24.049  1:23.870 running
-  9  DUA  Rafael Duarte      Orbis Racing             11      10.504     0.776  S  11  0   1:24.183  1:23.926 running
- 10  MOR  Ines Moreau        Orbis Racing             11      11.603     1.098  M  11  0   1:24.063  1:23.987 running
- 11  MEH  Arjun Mehra        Tridente F1              11      12.688     1.085  S  11  0   1:24.157  1:23.884 running
- 12  RIC  Sofia Ricci        Tridente F1              11      15.221     2.532  M  11  0   1:24.418  1:24.235 running
- 13  HAD  Leila Haddad       Polaris Grand Prix       11      16.543     1.322  S  11  0   1:24.588  1:24.234 running
- 14  BEN  Chloe Bennett      Meridian Motorsport      11      17.381     0.837  S  11  0   1:24.512  1:24.379 running
- 15  PET  Nadia Petrova      Axial Racing             11      18.124     0.743  M  11  0   1:24.712  1:24.366 running
- 16  SAL  Diego Salas        Meridian Motorsport      11      19.261     1.137  M  11  0   1:24.563  1:24.563 running
- 17  HAL  Oliver Hale        Axial Racing             11      19.683     0.421  M  11  0   1:24.545  1:24.301 running
- 18  RAM  Priya Raman        Saltire Racing           11      20.654     0.970  S  11  0   1:24.948  1:24.530 running
- 19  WEB  Jonas Weber        Polaris Grand Prix       11      21.226     0.572  M  11  0   1:24.659  1:24.597 running
- 20  FOR  Ewan Forsyth       Saltire Racing           11      23.227     2.001  M  11  0   1:25.019  1:24.659 running
+  1  NOR  Lando Norris       McLaren                  12       0.000         -  S  12  0   1:23.429  1:23.183 running
+  2  LEC  Charles Leclerc    Ferrari                  11       4.846     4.846  S  11  0   1:23.884  1:23.498 running
+  3  HAM  Lewis Hamilton     Ferrari                  11       5.208     0.362  S  11  0   1:23.723  1:23.426 running
+  4  PIA  Oscar Piastri      McLaren                  11       5.866     0.657  S  11  0   1:23.944  1:23.536 running
+  5  VER  Max Verstappen     Red Bull Racing          11       6.785     0.919  M  11  0   1:23.997  1:23.508 running
+  6  ALO  Fernando Alonso    Aston Martin             11       8.059     1.273  S  11  0   1:23.878  1:23.753 running
+  7  HAD  Isack Hadjar       Red Bull Racing          11       8.615     0.555  S  11  0   1:23.880  1:23.683 running
+  8  SAI  Carlos Sainz       Williams                 11      10.090     1.475  S  11  0   1:23.949  1:23.705 running
+  9  RUS  George Russell     Mercedes                 11      10.981     0.891  S  11  0   1:24.105  1:23.885 running
+ 10  ANT  Kimi Antonelli     Mercedes                 11      12.271     1.289  M  11  0   1:24.173  1:24.035 running
+ 11  LIN  Arvid Lindblad     Racing Bulls             11      13.921     1.649  S  11  0   1:24.361  1:24.189 running
+ 12  LAW  Liam Lawson        Racing Bulls             11      14.784     0.863  S  11  0   1:24.352  1:24.174 running
+ 13  ALB  Alex Albon         Williams                 11      15.949     1.165  M  11  0   1:24.618  1:24.298 running
+ 14  STR  Lance Stroll       Aston Martin             11      17.025     1.075  M  11  0   1:24.337  1:24.337 running
+ 15  GAS  Pierre Gasly       Alpine                   11      18.019     0.994  M  11  0   1:24.465  1:24.465 running
+ 16  CAM  Rafael Camara      Haas F1 Team             11      18.827     0.808  S  11  0   1:24.584  1:24.288 running
+ 17  HUL  Nico Hulkenberg    Audi                     11      19.944     1.116  S  11  0   1:24.675  1:24.505 running
+ 18  BOR  Gabriel Bortoleto  Audi                     11      20.618     0.673  S  11  0   1:24.710  1:24.487 running
+ 19  COL  Franco Colapinto   Alpine                   11      21.721     1.103  M  11  0   1:24.736  1:24.736 running
+ 20  BEA  Oliver Bearman     Haas F1 Team             11      22.531     0.809  M  11  0   1:24.838  1:24.653 running
+ 21  PER  Sergio Perez       Cadillac                 11      23.443     0.911  M  11  0   1:24.771  1:24.771 running
+ 22  BOT  Valtteri Bottas    Cadillac                 11      24.642     1.199  M  11  0   1:24.945  1:24.918 running
 
-Doubly linked list (head to tail, 20 nodes):
-  head <-> [BRE] <-> [OKA] <-> [CAS] <-> [VAR] <-> [NOV] <-> [LIN] <-> [ARA] <-> [NWO] <-> [DUA] <-> [MOR] <-> 
-          [MEH] <-> [RIC] <-> [HAD] <-> [BEN] <-> [PET] <-> [SAL] <-> [HAL] <-> [RAM] <-> [WEB] <-> [FOR] <- tail
-  pointer writes so far: 230   (each overtake = 1 adjacent swap, O(1))
+Doubly linked list (head to tail, 22 nodes):
+  head <-> [NOR] <-> [LEC] <-> [HAM] <-> [PIA] <-> [VER] <-> [ALO] <-> [HAD] <-> [SAI] <-> [RUS] <-> [ANT] <->
+          [LIN] <-> [LAW] <-> [ALB] <-> [STR] <-> [GAS] <-> [CAM] <-> [HUL] <-> [BOR] <-> [COL] <-> [BEA] <->
+          [PER] <-> [BOT] <- tail
+  pointer writes so far: 250   (each overtake = 1 adjacent swap, O(1))
 
->  pits VAR
+>  pits VER
 
-Pit stops of VAR (Mateo Varga) — singly linked list, 0 node(s)
+Pit stops of VER (Max Verstappen) — singly linked list, 0 node(s)
   head -> NULL
   Plan: medium to lap 30, then soft to lap 53
 
 >  events heap
 
-Pending race events: 20 (priority queue = binary min-heap; key = time, class, car, sequence)
+Pending race events: 22 (priority queue = binary min-heap; key = time, class, car, sequence)
   Next out of the queue:
-    1. t=16:45.181  sector_end   OKA   class 3 seq 701  (pool slot 1)
-    2. t=16:48.152  sector_end   CAS   class 3 seq 702  (pool slot 2)
-    3. t=16:49.926  sector_end   VAR   class 3 seq 703  (pool slot 3)
-    4. t=16:51.364  sector_end   NOV   class 3 seq 704  (pool slot 6)
-    5. t=16:51.981  sector_end   LIN   class 3 seq 705  (pool slot 8)
-    6. t=16:52.783  sector_end   ARA   class 3 seq 706  (pool slot 5)
-    7. t=16:53.285  sector_end   NWO   class 3 seq 707  (pool slot 10)
-    8. t=16:53.942  sector_end   DUA   class 3 seq 708  (pool slot 7)
-    9. t=16:55.054  sector_end   MOR   class 3 seq 709  (pool slot 4)
-   10. t=16:56.296  sector_end   MEH   class 3 seq 710  (pool slot 12)
-   11. t=16:58.708  sector_end   RIC   class 3 seq 711  (pool slot 9)
-   12. t=17:00.118  sector_end   HAD   class 3 seq 712  (pool slot 13)
+    1. t=16:47.747  sector_end   LEC   class 3 seq 771  (pool slot 1)
+    2. t=16:48.210  sector_end   HAM   class 3 seq 772  (pool slot 2)
+    3. t=16:48.778  sector_end   PIA   class 3 seq 773  (pool slot 6)
+    4. t=16:49.706  sector_end   VER   class 3 seq 774  (pool slot 3)
+    5. t=16:50.954  sector_end   ALO   class 3 seq 775  (pool slot 5)
+    6. t=16:51.472  sector_end   HAD   class 3 seq 776  (pool slot 8)
+    7. t=16:52.887  sector_end   SAI   class 3 seq 777  (pool slot 10)
+    8. t=16:54.020  sector_end   RUS   class 3 seq 778  (pool slot 7)
+    9. t=16:55.233  sector_end   ANT   class 3 seq 779  (pool slot 4)
+   10. t=16:57.014  sector_end   LIN   class 3 seq 780  (pool slot 12)
+   11. t=16:57.945  sector_end   LAW   class 3 seq 781  (pool slot 13)
+   12. t=16:58.916  sector_end   ALB   class 3 seq 782  (pool slot 9)
   Heap array (index: time) — parent(i) = (i-1)/2:
-   level 0: [0:16:45.181] 
-   level 1: [1:16:48.152] [2:16:53.285] 
-   level 2: [3:16:49.926] [4:16:51.364] [5:16:56.296] [6:16:53.942] 
-   level 3: [7:16:55.054] [8:16:51.981] [9:17:01.025] [10:17:04.437] [11:17:05.072] [12:17:03.326] [13:17:01.677] [14:17:02.913] 
-   level 4: [15:17:06.936] [16:17:00.118] [17:16:52.783] [18:16:58.708] [19:17:11.924] 
-  comparisons so far 5523, element moves 8628
+   level 0: [0:16:47.747]
+   level 1: [1:16:48.210] [2:16:48.778]
+   level 2: [3:16:49.706] [4:16:52.887] [5:16:57.945] [6:16:50.954]
+   level 3: [7:16:58.916] [8:16:51.472] [9:16:54.020] [10:16:55.233] [11:17:03.055] [12:17:07.814] [13:17:04.806] [14:17:01.929]
+   level 4: [15:17:05.806] [16:17:01.115] [17:17:06.588] [18:17:00.071] [19:17:03.832] [20:16:57.014] [21:17:11.409]
+  comparisons so far 6316, element moves 9853
 
->  strategy VAR stops 2 step 2
+>  strategy VER stops 2 step 2
 
-Strategy search for VAR from lap 11 (medium, 11 laps old), weather dry
+Strategy search for VER from lap 11 (medium, 11 laps old), weather dry
   constraints: max 2 stops, pit laps every 2 lap(s), min stint 5, top 5, budget 2000000 nodes
   result: EXHAUSTIVE WITHIN CONSTRAINTS (best on this grid and model)
   nodes generated 2288, expanded 586, strategies evaluated 439, peak stack 85, <time> ms
   rejected: tyre too old 217, stint too short 414, one compound 71, pruned by bound 561
   1. M-32 S-53                1 stop(s)  predicted 58:25.722  <- recommended
-  2. M-30 S-53                1 stop(s)  predicted 58:26.211  
-  3. M-18 S-36 S-53           2 stop(s)  predicted 58:26.340  
-  4. M-18 S-34 S-53           2 stop(s)  predicted 58:26.588  
-  5. M-20 S-36 S-53           2 stop(s)  predicted 58:26.595  
+  2. M-30 S-53                1 stop(s)  predicted 58:26.211
+  3. M-18 S-36 S-53           2 stop(s)  predicted 58:26.340
+  4. M-18 S-34 S-53           2 stop(s)  predicted 58:26.588
+  5. M-20 S-36 S-53           2 stop(s)  predicted 58:26.595
   fixed-rule baseline M-32 H-53: +10.574 s vs recommended
   (format: compound-endlap, e.g. M-22 H-53 = mediums to lap 22, hards to the finish)
 
@@ -97,42 +100,42 @@ Strategy search for VAR from lap 11 (medium, 11 laps old), weather dry
 
 Sectors of Monza (simplified layout) — circular linked list (last->next is the first)
   [S1 1982 m] -> [S2 1766 m] -> [S3 2045 m] -> (back to S1)
-  advances so far: 701 (one per car per sector)
+  advances so far: 771 (one per car per sector)
 
 >  inspect drivers
 
-Driver lookup — hash table with separate chaining: 20 keys in 32 buckets (load 0.62), 2 rehash(es)
+Driver lookup — hash table with separate chaining: 22 keys in 32 buckets (load 0.69), 2 rehash(es)
   bucket  0: NULL
-  bucket  1: [ARA] -> NULL
-  bucket  2: NULL
-  bucket  3: [RAM] -> NULL
-  bucket  4: [NOV] -> NULL
-  bucket  5: [MOR] -> NULL
-  bucket  6: NULL
-  bucket  7: [NWO] -> NULL
+  bucket  1: NULL
+  bucket  2: [GAS] -> [VER] -> NULL
+  bucket  3: NULL
+  bucket  4: [BOR] -> [PER] -> NULL
+  bucket  5: NULL
+  bucket  6: [ALB] -> NULL
+  bucket  7: NULL
   bucket  8: NULL
-  bucket  9: [DUA] -> NULL
-  bucket 10: [BEN] -> [HAL] -> [OKA] -> NULL
-  bucket 11: NULL
-  bucket 12: NULL
+  bucket  9: [RUS] -> [PIA] -> NULL
+  bucket 10: NULL
+  bucket 11: [LEC] -> [LAW] -> NULL
+  bucket 12: [CAM] -> NULL
   bucket 13: NULL
-  bucket 14: [CAS] -> NULL
-  bucket 15: [SAL] -> NULL
-  bucket 16: [BRE] -> [FOR] -> NULL
-  bucket 17: [WEB] -> NULL
+  bucket 14: NULL
+  bucket 15: NULL
+  bucket 16: [STR] -> [SAI] -> NULL
+  bucket 17: [COL] -> NULL
   bucket 18: [HAD] -> NULL
-  bucket 19: NULL
+  bucket 19: [BEA] -> NULL
   bucket 20: NULL
-  bucket 21: [RIC] -> NULL
-  bucket 22: NULL
+  bucket 21: NULL
+  bucket 22: [ANT] -> NULL
   bucket 23: NULL
-  bucket 24: [LIN] -> NULL
+  bucket 24: [LIN] -> [NOR] -> NULL
   bucket 25: NULL
   bucket 26: NULL
   bucket 27: NULL
   bucket 28: NULL
-  bucket 29: [MEH] -> NULL
-  bucket 30: [PET] -> [VAR] -> NULL
+  bucket 29: [HAM] -> [ALO] -> NULL
+  bucket 30: [BOT] -> [HUL] -> NULL
   bucket 31: NULL
 
 >  inspect bfs 0
@@ -160,32 +163,32 @@ Breadth-first search (queue) from 0 (Start/finish): visited 16 of 16 vertices
 Safety car requested.
 
 >  race laps 3
-Processed 201 events. Leader on lap 15 of 53.
-  ... 48 earlier events (use 'log N' to see more)
-  [lap 13  19:13.193] ARA passes BRE (in the pits)
-  [lap 13  19:13.993] NWO passes BRE (in the pits)
-  [lap 13  19:14.793] DUA passes BRE (in the pits)
-  [lap 13  19:15.593] MOR passes BRE (in the pits)
-  [lap 13  19:16.393] MEH passes BRE (in the pits)
-  [lap 13  19:17.348] HAD passes BRE (in the pits)
-  [lap 13  19:18.148] RIC passes BRE (in the pits)
-  [lap 13  19:18.948] PET passes BRE (in the pits)
-  [lap 13  19:19.782] BEN passes BRE (in the pits)
-  [lap 13  19:20.582] SAL passes BRE (in the pits)
-  [lap 13  19:21.382] HAL passes BRE (in the pits)
-  [lap 13  19:22.182] RAM passes BRE (in the pits)
+Processed 221 events. Leader on lap 15 of 53.
+  ... 50 earlier events (use 'log N' to see more)
+  [lap 13  19:11.830] ALO passes NOR (in the pits)
+  [lap 13  19:12.653] HAD passes NOR (in the pits)
+  [lap 13  19:13.502] SAI passes NOR (in the pits)
+  [lap 13  19:14.302] RUS passes NOR (in the pits)
+  [lap 13  19:15.102] ANT passes NOR (in the pits)
+  [lap 13  19:16.082] LIN passes NOR (in the pits)
+  [lap 13  19:16.882] ALB passes NOR (in the pits)
+  [lap 13  19:17.682] LAW passes NOR (in the pits)
+  [lap 13  19:18.482] STR passes NOR (in the pits)
+  [lap 13  19:19.282] GAS passes NOR (in the pits)
+  [lap 13  19:20.082] CAM passes NOR (in the pits)
+  [lap 13  19:20.934] HUL passes NOR (in the pits)
 
 >  log 10
-  [lap 13  19:14.793] DUA passes BRE (in the pits)
-  [lap 13  19:15.593] MOR passes BRE (in the pits)
-  [lap 13  19:16.393] MEH passes BRE (in the pits)
-  [lap 13  19:17.348] HAD passes BRE (in the pits)
-  [lap 13  19:18.148] RIC passes BRE (in the pits)
-  [lap 13  19:18.948] PET passes BRE (in the pits)
-  [lap 13  19:19.782] BEN passes BRE (in the pits)
-  [lap 13  19:20.582] SAL passes BRE (in the pits)
-  [lap 13  19:21.382] HAL passes BRE (in the pits)
-  [lap 13  19:22.182] RAM passes BRE (in the pits)
+  [lap 13  19:13.502] SAI passes NOR (in the pits)
+  [lap 13  19:14.302] RUS passes NOR (in the pits)
+  [lap 13  19:15.102] ANT passes NOR (in the pits)
+  [lap 13  19:16.082] LIN passes NOR (in the pits)
+  [lap 13  19:16.882] ALB passes NOR (in the pits)
+  [lap 13  19:17.682] LAW passes NOR (in the pits)
+  [lap 13  19:18.482] STR passes NOR (in the pits)
+  [lap 13  19:19.282] GAS passes NOR (in the pits)
+  [lap 13  19:20.082] CAM passes NOR (in the pits)
+  [lap 13  19:20.934] HUL passes NOR (in the pits)
 
 >  digest
-{"seed":2026,"circuit":0,"events":902,"logCount":90,"logHash":1892616319,"clockUs":1370332063,"order":["OKA","CAS","VAR","NOV","LIN","ARA","NWO","DUA","MOR","MEH","HAD","RIC","PET","BEN","SAL","HAL","RAM","BRE","WEB","FOR"]}
+{"seed":2026,"circuit":0,"events":992,"logCount":92,"logHash":1520499614,"clockUs":1370132201,"order":["LEC","HAM","PIA","VER","ALO","HAD","SAI","RUS","ANT","LIN","ALB","LAW","STR","GAS","CAM","HUL","NOR","BOR","COL","BEA","PER","BOT"]}
