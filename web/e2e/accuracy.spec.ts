@@ -3,7 +3,7 @@ import { expect, test } from '@playwright/test';
 
 test('timing tower order equals the engine standings (doubly linked list)', async ({ page }) => {
   await page.goto('/race/');
-  await expect(page.locator('.tower-list li')).toHaveCount(20);
+  await expect(page.locator('.tower-list li')).toHaveCount(22);
   const grid = await page.locator('.tower-list li .drv').allTextContents();
   // Run until the order has changed (an overtake or a pit stop), then pause.
   await page.getByRole('button', { name: 'Play race' }).click();
@@ -16,7 +16,7 @@ test('timing tower order equals the engine standings (doubly linked list)', asyn
   await page.locator('.lab-index button', { hasText: 'Doubly linked list' }).first().click();
   await expect(page.locator('.viz-panel svg .node-label').first()).toBeVisible();
   const labels = (await page.locator('.viz-panel svg .node-label').allTextContents()).map((s) => s.trim());
-  expect(labels.slice(0, 20)).toEqual(shown.map((s) => s.trim()));
+  expect(labels.slice(0, 22)).toEqual(shown.map((s) => s.trim()));
 });
 
 test('circuit BFS visit order matches the C search and visits every vertex once', async ({ page }) => {

@@ -3,7 +3,7 @@ import AxeBuilder from '@axe-core/playwright';
 
 const PAGES: [string, string, (page: import('@playwright/test').Page) => Promise<void>][] = [
   ['/', 'PitIQ', async (p) => { await expect(p.locator('.hero-meta')).toContainText('events processed'); }],
-  ['/race/', 'Race Control', async (p) => { await expect(p.locator('.tower-list li')).toHaveCount(20); }],
+  ['/race/', 'Race Control', async (p) => { await expect(p.locator('.tower-list li')).toHaveCount(22); }],
   ['/strategy/', 'Strategy', async (p) => { await expect(p.getByText('Nodes generated').first()).toBeVisible({ timeout: 30_000 }); }],
   ['/lab/', 'Doubly linked list', async (p) => { await expect(p.getByText('Matches compiled engine').first()).toBeVisible(); }],
   ['/performance/', 'Performance Analytics', async (p) => { await expect(p.getByText('Clock resolution')).toBeVisible(); }],

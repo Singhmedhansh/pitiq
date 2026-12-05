@@ -19,7 +19,7 @@ const check = async (path, probe, label) => {
 };
 let all = true;
 all = (await check('/', () => document.querySelector('.hero-meta')?.textContent?.includes('events processed'), 'engine running in the hero')) && all;
-all = (await check('/race/', () => document.querySelectorAll('.tower-list li').length === 20, 'timing tower with 20 cars')) && all;
+all = (await check('/race/', () => document.querySelectorAll('.tower-list li').length === 22, 'timing tower with 22 cars')) && all;
 all = (await check('/lab/', () => document.body.textContent.includes('Matches compiled engine'), 'C source verified against engine')) && all;
 all = (await check('/circuits/', () => document.querySelectorAll('.visit-order li').length > 10, 'BFS ran in C')) && all;
 all = (await check('/strategy/', () => document.body.textContent.includes('Recommended') && document.body.textContent.includes('Nodes generated'), 'tree search ran in the strategy worker')) && all;

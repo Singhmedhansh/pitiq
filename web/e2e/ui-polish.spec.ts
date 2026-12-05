@@ -16,9 +16,9 @@ test('strategy tree has a readable path, branch inspection, and step controls', 
 
 test('race map labels and sampled telemetry can be switched', async ({page}) => {
   await page.goto('/race/');
-  await expect(page.locator('.tower-list li')).toHaveCount(20);
+  await expect(page.locator('.tower-list li')).toHaveCount(22);
   await page.getByRole('button',{name:'Show all drivers'}).click();
-  await expect(page.locator('.circuit-map .car-label')).toHaveCount(20);
+  await expect(page.locator('.circuit-map .car-label')).toHaveCount(22);
   await page.getByRole('button',{name:'Focus labels'}).click();
   await expect.poll(async () => page.locator('.circuit-map .car-label').count()).toBeLessThanOrEqual(2);
   await page.getByRole('button',{name:'Tyre age',exact:true}).click();
