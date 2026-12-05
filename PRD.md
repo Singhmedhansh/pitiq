@@ -50,7 +50,7 @@ Revision 2: engine in ISO C17; native CLI added as a mandatory fallback; strateg
 
 | ID | Requirement | P |
 |---|---|---|
-| R1 | Race length 10–78 laps; 3 circuits; grid 2–20 cars | M |
+| R1 | Race length 10–78 laps; 3 circuits; grid 2–22 cars | M |
 | R2 | Soft/medium/hard with pace, degradation and cliff | M |
 | R3 | Fuel effect | M |
 | R4 | Driver pace and consistency | M |

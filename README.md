@@ -11,7 +11,7 @@ Every part of the race is held in a data structure written in ISO C17, chosen fo
 
 The same C code runs in two places. A native command-line program serves as the mandatory fallback. A WebAssembly build drives a seven-page web application, where each structure can be stepped through, one instrumented step at a time, against its real C source.
 
-The model is simplified and every team and driver is fictional. This is not real F1 data.
+The model uses the real 2026 F1 grid (snapshot: 5 December 2026), with fully simulated performance and race conditions. It is not official F1 telemetry. Roster source: [Formula 1 drivers](https://www.formula1.com/en/drivers); Rafael Camara’s #51 is recorded on the [2026 Brazilian GP starting grid](https://www.formula1.com/en/results/2026/races/1299/brazil/starting-grid).
 
 ## What is in the repository
 
@@ -34,7 +34,7 @@ The model is simplified and every team and driver is fictional. This is not real
 ```sh
 cmake -S engine -B build && cmake --build build
 ./build/pitiq
-pitiq> race laps 10; standings; events heap; strategy VAR
+pitiq> race laps 10; standings; events heap; strategy VER
 ```
 
 **No CMake?** One line with gcc:

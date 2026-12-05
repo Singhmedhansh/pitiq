@@ -39,7 +39,7 @@ PitIQ models this as a discrete-event simulation and a bounded search over a str
 |---|---|
 | All syllabus structures + algorithms, tested under sanitizers | B-tree, trie, splay tree |
 | C17 engine → native CLI and WebAssembly | DP and greedy strategy baselines |
-| 3 circuits, 20-car fictional grid | Inter/wet tyres |
+| 3 circuits, 22-car 2026 F1 grid | Inter/wet tyres |
 | Full race feature set | Three.js 3D circuit |
 | Strategy engine with labelled results | MP4 export of explainers |
 | 7 web pages + CLI | More circuits |
@@ -48,7 +48,7 @@ PitIQ models this as a discrete-event simulation and a bounded search over a str
 ## 4. Honesty constraints
 
 - PitIQ is a model. All parameters are documented assumptions; the UI labels simulated values as simulated.
-- Drivers and teams are fictional; circuits are simplified approximate traces of real venues.
+- Driver and team identities follow the 2026 grid; performance is simulated; circuits are simplified approximate traces of real venues.
 - Strategy results are labelled "Exhaustive within constraints" or "Budget-limited — best found", never "optimal".
 - Benchmarks are measured at run time; timer limits are shown.
 - Tests are reported only after they have run, with saved output.
