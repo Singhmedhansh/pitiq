@@ -1,0 +1,28 @@
+WEBVTT
+
+00:00.000 --> 00:06.700
+This is PitIQ: a Formula 1 race strategy simulator, built for a Data Structures project at RVCE.
+
+00:07.200 --> 00:11.300
+The entire engine is written in pure C17 and compiled to WebAssembly,
+
+00:11.300 --> 00:15.300
+so a full 20-car race runs live, right in your browser.
+
+00:15.750 --> 00:22.550
+Every overtake, pit stop and safety car is an event in a discrete-event simulation, ordered by a binary min-heap.
+
+00:23.000 --> 00:27.400
+The Strategy Lab searches a tree of up to three million pit-stop choices with branch and bound,
+
+00:27.400 --> 00:32.000
+and beats a fixed-rule strategy by seventeen and a half seconds at Monaco.
+
+00:32.450 --> 00:40.250
+Thirteen visualizers replay the real data structures, from linked lists and heaps to AVL trees and graphs, straight from the C code.
+
+00:40.250 --> 00:46.550
+And every speed-up is measured: a hash table finds a driver eight hundred times faster than a linked list.
+
+00:47.000 --> 00:52.500
+PitIQ. Try it live at pitiq-six.vercel.app.
