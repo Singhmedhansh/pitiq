@@ -14,7 +14,7 @@ import { join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const out = fileURLToPath(new URL('../out/', import.meta.url));
-const SKIP = [/\.map$/, /^sw\.js$/, /^_next\/static\/media\/.*\.ts$/];
+const SKIP = [/\.map$/, /^sw\.js$/, /^media\//, /^_next\/static\/media\/.*\.ts$/];
 
 function walk(dir) {
   return readdirSync(dir).flatMap((name) => {
