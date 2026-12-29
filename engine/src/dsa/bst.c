@@ -147,11 +147,11 @@ bool bst_delete(Bst *tree, const LapRecord *key)
         parent->right = child;
     }
     tree->counters.pointer_writes++;
+    tree->size--;
     trace_step(tree->trace, __FILE__, __LINE__, "Parent adopts the only child (or NULL)", parent == NULL ? -1 : parent->id,
                child == NULL ? -1 : child->id);
     pitiq_free(node);
     tree->counters.frees++;
-    tree->size--;
     return true;
 }
 /* @lab:end */

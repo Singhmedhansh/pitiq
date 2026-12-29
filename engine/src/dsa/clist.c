@@ -42,17 +42,21 @@ bool clist_append(CList *list, Sector sector)
     list->next_id++;
     node->sector = sector;
 
-    if (list->last == NULL) {
+    CListNode *old_last = list->last;
+    if (old_last == NULL) {
         node->next = node;                   /* a single node points to itself */
-        trace_step(list->trace, __FILE__, __LINE__, "First node: its next points to itself", node->id, -1);
     } else {
-        node->next = list->last->next;       /* new node points to the first node */
-        list->last->next = node;             /* old last points to the new node */
-        trace_step(list->trace, __FILE__, __LINE__, "New node joins the ring after the old last", list->last->id, node->id);
+        node->next = old_last->next;         /* new node points to the first node */
+        old_last->next = node;               /* old last points to the new node */
     }
     list->last = node;                       /* the new node is now the last */
     list->counters.pointer_writes += 3;
     list->size++;
+    if (old_last == NULL) {
+        trace_step(list->trace, __FILE__, __LINE__, "First node: its next points to itself", node->id, -1);
+    } else {
+        trace_step(list->trace, __FILE__, __LINE__, "New node joins the ring after the old last", old_last->id, node->id);
+    }
     return true;
 }
 /* @lab:end */

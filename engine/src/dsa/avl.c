@@ -145,7 +145,8 @@ static AvlNode *insert_at(Avl *tree, AvlNode *node, const LapRecord *record, boo
         leaf->left = NULL;
         leaf->right = NULL;
         *inserted = true;
-        return leaf;                         /* the caller links it in */
+        tree->size++;                        /* counted now: the caller links it in before the next step */
+        return leaf;
     }
     tree->counters.node_visits++;
     tree->counters.comparisons++;
@@ -185,9 +186,6 @@ bool avl_insert(Avl *tree, LapRecord record)
     if (new_root != NULL) {
         tree->root = new_root;
         trace_pending_rotation(tree, __LINE__);
-    }
-    if (inserted) {
-        tree->size++;
     }
     return inserted;
 }
@@ -231,6 +229,7 @@ static AvlNode *delete_at(Avl *tree, AvlNode *node, const LapRecord *key, bool *
             AvlNode *child = node->left != NULL ? node->left : node->right;
             pitiq_free(node);                /* 0 or 1 child: the child takes its place */
             tree->counters.frees++;
+            tree->size--;
             return child;
         }
         AvlNode *successor = node->right;    /* 2 children: copy the in-order successor */
@@ -252,9 +251,6 @@ bool avl_delete(Avl *tree, const LapRecord *key)
     bool deleted = false;
     tree->root = delete_at(tree, tree->root, key, &deleted);
     trace_pending_rotation(tree, __LINE__);
-    if (deleted) {
-        tree->size--;
-    }
     return deleted;
 }
 /* @lab:end */

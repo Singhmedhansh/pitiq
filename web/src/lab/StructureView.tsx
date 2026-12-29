@@ -304,9 +304,12 @@ function NaryTreeView({ state, highlight }: { state: Snapshot; highlight?: numbe
   if (root) place(root);
   const colW = Math.max(26, Math.min(70, 1000 / Math.max(leaf, 1)));
   const width = leaf * colW + 40;
+  const treeHeight = (Math.max(...nodes.map((n) => n.depth), 0) + 1) * 70 + 30;
   return (
     <div className="viz-scroll" tabIndex={0} role="region" aria-label="Structure diagram (scrolls sideways)">
-      <svg width={width} height={(Math.max(...nodes.map((n) => n.depth), 0) + 1) * 70 + 30} role="img" aria-label={`N-ary tree with ${nodes.length} nodes`}>
+      {/* Up to 30 leaves the drawing shrinks to fit the panel, so every level stays in view; larger trees scroll. */}
+      <svg width={leaf <= 30 ? '100%' : width} height={leaf <= 30 ? undefined : treeHeight} viewBox={`0 0 ${width} ${treeHeight}`}
+        style={leaf <= 30 ? { maxWidth: width } : undefined} role="img" aria-label={`N-ary tree with ${nodes.length} nodes`}>
         {nodes.filter((n) => n.parent >= 0 && pos.has(n.parent)).map((n) => { const a = pos.get(n.id)!, b = pos.get(n.parent)!; return <line key={`e${n.id}`} x1={20 + a.x * colW + colW / 2} y1={24 + a.y * 70} x2={20 + b.x * colW + colW / 2} y2={24 + b.y * 70} stroke="var(--rule-strong)" />; })}
         {nodes.map((n) => { const p = pos.get(n.id)!; return (
           <g key={n.id}>

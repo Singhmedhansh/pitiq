@@ -17,7 +17,7 @@ const COUNTER_LABELS: Record<string, string> = {
 };
 
 export default function DsaLabPage() {
-  const { status, error, engineInfo, config, frame, selectedCar, selectCar, call, revision, setPlaying, playing } = useRace();
+  const { status, error, engineInfo, config, frame, selectedCar, selectCar, call, revision, setPlaying, playing, speed, setSpeed } = useRace();
   const [entryId, setEntryId] = useState('dlist');
   const entry = CATALOG.find((e) => e.id === entryId) as LabEntry;
   const [source, setSource] = useState<Source>({ kind: 'live', liveIndex: 0 });
@@ -29,6 +29,7 @@ export default function DsaLabPage() {
   const [verified, setVerified] = useState<boolean | null>(null);
   const [traversal, setTraversal] = useState<{ order: string; ids: number[]; position: number } | null>(null);
   const captureTimer = useRef<number | null>(null);
+  const CAPTURE_SPEED = 64;
   const [captureNote, setCaptureNote] = useState('');
   const entryIdRef = useRef('dlist');
   entryIdRef.current = entryId;
@@ -74,6 +75,9 @@ export default function DsaLabPage() {
   // stops by itself if the race finishes, the structure is changed, the page
   // closes, the user cancels, or nothing happens within two minutes.
   const captureRun = useRef(0);
+  // While waiting, the race runs at the fastest speed so a rare operation
+  // (a pit stop 15 laps away) arrives in seconds; the user's speed comes back after.
+  const speedBeforeCapture = useRef<number | null>(null);
   const frameRef = useRef(frame);
   frameRef.current = frame;
   const stopCapture = (message?: string) => {
@@ -83,6 +87,7 @@ export default function DsaLabPage() {
     captureTimer.current = null;
     setCapturing(false);
     setPlaying(false);
+    if (speedBeforeCapture.current !== null) { setSpeed(speedBeforeCapture.current); speedBeforeCapture.current = null; }
     if (message) setCaptureNote(message);
   };
   const capture = async (which: number, entryAtStart: string) => {
@@ -91,6 +96,8 @@ export default function DsaLabPage() {
     setCaptureNote('');
     setCapturing(true);
     await call('armTrace', [which, selectedCar]);
+    if (speedBeforeCapture.current === null) speedBeforeCapture.current = speed;
+    setSpeed(CAPTURE_SPEED);
     if (!playing) setPlaying(true);
     const poll = async () => {
       if (mine !== captureRun.current) return;

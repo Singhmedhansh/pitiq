@@ -37,6 +37,7 @@ bool slist_append(SList *list, PitStop stop)
     }
     trace_step(list->trace, __FILE__, __LINE__, "Allocate a new node for the stop", node->id, -1);
 
+    list->size++;                             /* counted from here, so every step's size matches its links */
     if (list->tail == NULL) {
         list->head = node;                    /* empty list: node is head and tail */
         list->counters.pointer_writes++;
@@ -48,7 +49,6 @@ bool slist_append(SList *list, PitStop stop)
     }
     list->tail = node;
     list->counters.pointer_writes++;
-    list->size++;
     trace_step(list->trace, __FILE__, __LINE__, "Tail moves to the new node", node->id, -1);
     return true;
 }
@@ -67,6 +67,7 @@ bool slist_insert_at(SList *list, int32_t position, PitStop stop)
     if (node == NULL) {
         return false;
     }
+    list->size++;
     if (position == 0) {
         node->next = list->head;              /* new node points at old head */
         list->head = node;                    /* head moves to new node */
@@ -83,7 +84,6 @@ bool slist_insert_at(SList *list, int32_t position, PitStop stop)
         list->counters.pointer_writes += 2;
         trace_step(list->trace, __FILE__, __LINE__, "Link the new node after its predecessor", previous->id, node->id);
     }
-    list->size++;
     return true;
 }
 /* @lab:end */
@@ -119,10 +119,10 @@ bool slist_delete_lap(SList *list, int32_t lap)
         list->tail = previous;                /* deleting the tail */
         list->counters.pointer_writes++;
     }
+    list->size--;
     trace_step(list->trace, __FILE__, __LINE__, "Unlink the node from the chain", previous == NULL ? -1 : previous->id, current->id);
     pitiq_free(current);
     list->counters.frees++;
-    list->size--;
     trace_step(list->trace, __FILE__, __LINE__, "Free the node's memory", -1, -1);
     return true;
 }

@@ -73,6 +73,37 @@ static int64_t lap_time_from(Race *race, int32_t index)
     return 81000000 + (int64_t)index * 137000;
 }
 
+/* Up to `want` drivers for a demonstration: the race's own cars first, then
+   (only when the race has fewer cars) stand-ins with other codes from the
+   grid, so every demonstration has enough data even in a two-car race. */
+static int32_t demo_drivers(Race *race, Driver **out, int32_t want)
+{
+    static Driver stand_ins[8];
+    static const char *const CODES[] = {"VER", "NOR", "LEC", "RUS", "ALO", "SAI", "GAS", "LAW", "BEA", "HUL", "PER",
+                                        "HAD", "PIA", "HAM", "ANT", "STR", "ALB", "COL", "LIN", "CAM", "BOR", "BOT"};
+    int32_t count = 0;
+    for (int32_t i = 0; i < race->car_count && count < want; i++) {
+        out[count++] = &race->drivers[i];
+    }
+    int32_t used = 0;
+    for (int32_t c = 0; c < (int32_t)(sizeof CODES / sizeof CODES[0]) && count < want && used < 8; c++) {
+        bool taken = false;
+        for (int32_t i = 0; i < race->car_count; i++) {
+            taken = taken || strcmp(race->drivers[i].code, CODES[c]) == 0;
+        }
+        if (!taken) {
+            Driver *stand_in = &stand_ins[used];
+            memset(stand_in, 0, sizeof *stand_in);
+            stand_in->id = race->car_count + used;
+            memcpy(stand_in->code, CODES[c], 4);
+            stand_in->skill_offset_us = (int64_t)used * 150000;
+            out[count++] = stand_in;
+            used++;
+        }
+    }
+    return count;
+}
+
 static void demo_slist(Race *race, Trace *trace)
 {
     SList list;
@@ -101,19 +132,23 @@ static void demo_dlist(Race *race, Trace *trace)
 {
     DList list;
     dlist_init(&list);
-    int32_t added = 0;
-    for (DListNode *node = race->standings.head; node != NULL && added < 5; node = node->next) {
+    for (DListNode *node = race->standings.head; node != NULL && list.size < 5; node = node->next) {
         dlist_push_back(&list, node->driver);   /* the current top five, in order */
-        added++;
     }
+    Driver *extra[MAX_CARS + 5];
+    int32_t extra_count = demo_drivers(race, extra, 5 + race->car_count);
+    for (int32_t i = 0; i < extra_count && list.size < 5; i++) {
+        if (dlist_find_code(&list, extra[i]->code) == NULL) {
+            dlist_push_back(&list, extra[i]);   /* fewer than five cars running: fill up */
+        }
+    }
+    counters_reset(&list.counters);
     trace_init(trace, dlist_snapshot, &list, MAX_DEMO_STEPS);
     list.trace = trace;
-    if (list.size >= 4) {
-        Driver *last_driver = list.tail->driver;
-        dlist_swap_adjacent(&list, list.head->next, list.head->next->next);   /* P3 passes P2 */
-        dlist_unlink(&list, list.tail);                                        /* the last car retires */
-        dlist_insert_after(&list, list.head, last_driver);                     /* (re)insert after P1 */
-    }
+    Driver *last_driver = list.tail->driver;
+    dlist_swap_adjacent(&list, list.head->next, list.head->next->next);   /* P3 passes P2 */
+    dlist_unlink(&list, list.tail);                                        /* the last car retires */
+    dlist_insert_after(&list, list.head, last_driver);                     /* (re)insert after P1 */
     list.trace = NULL;
     dlist_destroy(&list);
 }
@@ -240,7 +275,7 @@ static void demo_priority_queue(Race *race, Trace *trace)
         inserted++;
     }
     for (int32_t i = inserted; i < 7; i++) {
-        priority_queue_push(&queue, race->clock_us + (7 - i) * 900000, EVENT_SECTOR_END, i, i);
+        priority_queue_push(&queue, race->clock_us + (7 - i) * 900000, EVENT_SECTOR_END, i % race->car_count, i);
     }
     priority_queue_pop(&queue, &out);
     priority_queue_pop(&queue, &out);
@@ -251,7 +286,7 @@ static void demo_priority_queue(Race *race, Trace *trace)
 typedef struct SortView {
     SortItem *items;
     int32_t   count;
-    Race     *race;
+    Driver  **drivers;
 } SortView;
 
 static void sort_snapshot(const void *structure, JsonWriter *out)
@@ -265,7 +300,7 @@ static void sort_snapshot(const void *structure, JsonWriter *out)
         json_begin_object(out);
         json_key_int(out, "index", i);
         json_key_int(out, "key", view->items[i].key);
-        json_key_string(out, "code", view->race->drivers[view->items[i].id].code);
+        json_key_string(out, "code", view->drivers[view->items[i].id]->code);
         json_end_object(out);
     }
     json_end_array(out);
@@ -275,13 +310,14 @@ static void sort_snapshot(const void *structure, JsonWriter *out)
 static void demo_heap_sort(Race *race, Trace *trace)
 {
     SortItem items[8];
-    int32_t count = race->car_count < 8 ? race->car_count : 8;
+    Driver *drivers[8];
+    int32_t count = demo_drivers(race, drivers, 8);
     for (int32_t i = 0; i < count; i++) {
-        const Driver *driver = &race->drivers[i];
+        const Driver *driver = drivers[i];
         items[i].key = driver->best_lap_us > 0 ? driver->best_lap_us : race->model.base_lap_us + driver->skill_offset_us;
         items[i].id = i;
     }
-    SortView view = {items, count, race};
+    SortView view = {items, count, drivers};
     trace_init(trace, sort_snapshot, &view, MAX_DEMO_STEPS);
     heap_sort(items, count, NULL, trace);
 }
@@ -290,9 +326,22 @@ static void demo_nary_tree(Race *race, Trace *trace)
 {
     StrategySearch search;
     StrategyInput input = race_strategy_input(race, &race->drivers[0]);
+    /* The search from "now" has nothing to decide late in the race or after
+       the flag, so the demonstration always plans car 1 from the start. */
+    input.laps_done = 0;
+    input.choose_start_compound = false;
+    input.current_compound = COMPOUND_MEDIUM;
+    input.current_age = 0;
+    input.compounds_used_mask = 0;
+    input.weather = WEATHER_DRY;
+    input.pit_loss_discounted_us = input.pit_loss_us;
+    input.discount_until_lap = -1;
     input.display_max_nodes = 25;
     input.max_stops = 2;
-    input.lap_step = 6;
+    /* Three pit laps per tyre (laps 14, 28 and 42 of 53), so each node has a
+       handful of children and the drawing shows the tree going a level deeper. */
+    int32_t step = (input.model.race_laps + 3) / 4;
+    input.lap_step = input.model.race_laps < 20 || step < 1 ? 1 : step;
     if (!strategy_search_begin(&search, &input)) {
         return;
     }
@@ -303,11 +352,11 @@ static void demo_nary_tree(Race *race, Trace *trace)
     strategy_search_end(&search);
 }
 
-static LapRecord record_at(int64_t time_us, int32_t lap)
+static LapRecord record_at(const Race *race, int64_t time_us, int32_t lap)
 {
     LapRecord record;
     record.lap_time_us = time_us;
-    record.driver_id = lap % 20;
+    record.driver_id = lap % race->car_count;
     record.lap = lap;
     return record;
 }
@@ -321,15 +370,15 @@ static void demo_bst(Race *race, Trace *trace)
     int64_t base = lap_time_from(race, 0);
     const int64_t offsets[] = {0, -400000, 500000, -700000, -200000, 300000, 800000};
     for (int32_t i = 0; i < 7; i++) {
-        bst_insert(&tree, record_at(base + offsets[i], i + 1));
+        bst_insert(&tree, record_at(race, base + offsets[i], i + 1));
     }
-    LapRecord key = record_at(base - 200000, 5);
+    LapRecord key = record_at(race, base - 200000, 5);
     bst_search(&tree, &key);
-    key = record_at(base + 800000, 7);       /* leaf */
+    key = record_at(race, base + 800000, 7);       /* leaf */
     bst_delete(&tree, &key);
-    key = record_at(base + 500000, 3);       /* one child */
+    key = record_at(race, base + 500000, 3);       /* one child */
     bst_delete(&tree, &key);
-    key = record_at(base, 1);                /* two children: the root */
+    key = record_at(race, base, 1);                /* two children: the root */
     bst_delete(&tree, &key);
     tree.trace = NULL;
     bst_destroy(&tree);
@@ -345,7 +394,7 @@ static void demo_avl(Race *race, Trace *trace)
     /* 30,20,10 -> LL;  40,50 -> RR;  15? then 17 -> LR/RL as the tree requires */
     const int64_t steps[] = {30, 20, 10, 40, 50, 25, 27, 5, 7};
     for (int32_t i = 0; i < 9; i++) {
-        avl_insert(&tree, record_at(base + steps[i] * 100000, i + 1));
+        avl_insert(&tree, record_at(race, base + steps[i] * 100000, i + 1));
     }
     tree.trace = NULL;
     avl_destroy(&tree);
@@ -354,14 +403,15 @@ static void demo_avl(Race *race, Trace *trace)
 static void demo_hash_chaining(Race *race, Trace *trace)
 {
     ChainedHash table;
+    Driver *drivers[6];
+    int32_t count = demo_drivers(race, drivers, 6);
     chained_hash_create(&table, 4);
     trace_init(trace, chained_hash_snapshot, &table, MAX_DEMO_STEPS);
     table.trace = trace;
-    int32_t count = race->car_count < 6 ? race->car_count : 6;
     for (int32_t i = 0; i < count; i++) {
-        chained_hash_insert(&table, race->drivers[i].code, &race->drivers[i]);   /* 4th insert triggers a rehash */
+        chained_hash_insert(&table, drivers[i]->code, drivers[i]);   /* 4th insert triggers a rehash */
     }
-    chained_hash_find(&table, race->drivers[count - 1].code);
+    chained_hash_find(&table, drivers[count - 1]->code);
     chained_hash_find(&table, "ZZZ");
     table.trace = NULL;
     chained_hash_destroy(&table);
