@@ -5,6 +5,7 @@ import { RaceStrip } from '@/components/RaceStrip';
 import { EngineError } from '@/components/EngineError';
 import { CATALOG, type LabEntry } from '@/lab/catalog';
 import { StructureView } from '@/lab/StructureView';
+import { IN_RACE } from '@/lab/inRace';
 import { CodePanel, verifySources, type SourceBundle } from '@/lab/CodePanel';
 import type { TraceJson, TraceStep } from '@/engine/types';
 
@@ -167,6 +168,19 @@ export default function DsaLabPage() {
               <p className="variants">C: {entry.variants}</p>
               <p>{entry.purpose}</p>
             </div>
+
+            {IN_RACE[entry.id] && (
+              <section className="in-race" aria-labelledby="in-race-title">
+                <h2 id="in-race-title">How PitIQ uses it in the race</h2>
+                <dl>
+                  {IN_RACE[entry.id].uses.map((use) => (
+                    <div key={use.where}><dt>{use.where}</dt><dd>{use.how}</dd></div>
+                  ))}
+                </dl>
+                <p className="why"><strong>Why this structure:</strong> {IN_RACE[entry.id].why}</p>
+                <p className="say">“{IN_RACE[entry.id].say}”</p>
+              </section>
+            )}
 
             <div className="lab-sources" role="group" aria-label="What to show">
               {entry.live?.map((spec, i) => (
